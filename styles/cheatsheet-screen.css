@@ -30,6 +30,26 @@
     max-width: 78rem;
   }
 
+  /* Thin reading progress bar along the bottom edge of the sticky header */
+  .reading-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2.5px;
+    background-color: rgba(255, 255, 255, 0.14);
+    pointer-events: none;
+  }
+
+  .reading-progress__bar {
+    height: 100%;
+    width: 100%;
+    background-color: var(--md-accent-fg-color);
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
   .md-content__inner {
     max-width: 52rem;
     margin-left: auto;
@@ -737,7 +757,8 @@
   .toc-fab,
   .toc-backdrop,
   .toc-close-btn,
-  .table-scroll-hint {
+  .table-scroll-hint,
+  .reading-progress {
     display: none !important;
   }
 }

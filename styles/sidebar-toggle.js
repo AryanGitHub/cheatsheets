@@ -8,6 +8,7 @@
   var TOC_FAB_ID = "toc-fab-btn";
   var TOC_BACKDROP_ID = "toc-backdrop";
   var TOC_CLOSE_ID = "toc-close-btn";
+  var PROGRESS_ID = "reading-progress";
   var DESKTOP_MQL = window.matchMedia
     ? window.matchMedia("(min-width: 76.25em)")
     : null;
@@ -94,8 +95,36 @@
     return el;
   }
 
+  function ensureProgressBar() {
+    var header = document.querySelector(".md-header");
+    if (!header) return null;
+    var wrap = document.getElementById(PROGRESS_ID);
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = PROGRESS_ID;
+      wrap.className = "reading-progress";
+      wrap.setAttribute("aria-hidden", "true");
+      var bar = document.createElement("div");
+      bar.className = "reading-progress__bar";
+      wrap.appendChild(bar);
+      header.appendChild(wrap);
+    }
+    return wrap.firstElementChild;
+  }
+
+  function updateReadingProgress() {
+    var bar = ensureProgressBar();
+    if (!bar) return;
+    var scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    var ratio = scrollable > 0
+      ? Math.min(1, Math.max(0, window.scrollY / scrollable))
+      : 0;
+    bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+  }
+
   function updateSectionCrumb() {
     rafPending = false;
+    updateReadingProgress();
     var el = ensureSectionCrumb();
     if (!el) return;
     var span = el.querySelector(".md-ellipsis");
