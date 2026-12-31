@@ -2,6 +2,9 @@ name: Deploy Docs
 on:
   push:
     branches: [master]
+  
+  workflow_dispatch : null
+
 permissions:
   contents: write
 jobs:
