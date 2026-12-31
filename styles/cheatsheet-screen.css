@@ -4,9 +4,17 @@
    ========================================================================== */
 
 @media screen {
-  /* Wider content area so 3-4 column command tables fit without cramping */
+  /* Comfortable centered reading width (even when the left menu is hidden) */
   .md-grid {
-    max-width: 85rem;
+    max-width: 78rem;
+  }
+
+  .md-content__inner {
+    max-width: 52rem;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0.8rem;
+    padding-right: 0.8rem;
   }
 
   /* Clearer section hierarchy */
