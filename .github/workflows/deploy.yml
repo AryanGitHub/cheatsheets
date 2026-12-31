@@ -19,4 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install mkdocs-material
+      - name: Stage cheat sheets into docs/
+        run: |
+          mkdir -p docs
+          cp -r *.md styles docs/
+          mv docs/README.md docs/index.md
       - run: mkdocs gh-deploy --force
