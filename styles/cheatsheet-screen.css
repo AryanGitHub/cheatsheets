@@ -141,18 +141,20 @@
     color: var(--md-accent-fg-color);
   }
 
-  /* Hide desktop toggle on mobile (higher specificity than Material's .md-header__button:not([hidden])) */
-  .md-header__button.sidebar-toggle-btn:not([hidden]) {
+  /* Hide desktop toggle and section breadcrumb on mobile */
+  .md-header__button.sidebar-toggle-btn:not([hidden]),
+  .md-header__title .md-header__topic--section,
+  .md-header__title--active .md-header__topic--section {
     display: none;
   }
 }
 
 @media screen and (min-width: 45em) {
-  /* Show both site heading and current page heading in the top bar (no scroll swap) */
+  /* Keep site title > file name > section name visible in the top bar (no scroll swap) */
   .md-header__title > .md-header__ellipsis {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.4rem;
     overflow: hidden;
   }
 
@@ -163,6 +165,7 @@
     position: static;
     display: flex;
     align-items: center;
+    overflow: hidden;
     z-index: auto;
     pointer-events: auto;
     transform: none;
@@ -173,26 +176,41 @@
   .md-header__title--active .md-header__topic:first-child {
     opacity: 1;
     font-weight: 700;
-    flex-shrink: 0;
+    flex: 0 0 auto;
   }
 
   .md-header__title .md-header__topic + .md-header__topic,
   .md-header__title--active .md-header__topic + .md-header__topic {
-    opacity: 0.88;
+    opacity: 0.9;
     font-weight: 400;
+    flex: 0 1 auto;
     min-width: 0;
   }
 
   .md-header__topic + .md-header__topic::before {
-    content: "/";
-    margin-right: 0.45rem;
-    opacity: 0.6;
+    content: ">";
+    margin-right: 0.4rem;
+    opacity: 0.65;
     flex-shrink: 0;
+  }
+
+  .md-header__title .md-header__topic--section,
+  .md-header__title--active .md-header__topic--section {
+    display: none;
+  }
+
+  .md-header__topic[hidden] {
+    display: none !important;
   }
 }
 
-/* Right Table of Contents panel (visible from tablet width upward) */
+/* Right Table of Contents panel & 3rd header breadcrumb (from tablet width upward) */
 @media screen and (min-width: 60em) {
+  .md-header__title .md-header__topic--section:not([hidden]),
+  .md-header__title--active .md-header__topic--section:not([hidden]) {
+    display: flex;
+    opacity: 0.82;
+  }
   .md-sidebar--secondary .md-sidebar__scrollwrap {
     --md-default-bg-color: var(--cs-toc-bg);
     background-color: var(--cs-toc-bg);

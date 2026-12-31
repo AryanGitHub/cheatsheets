@@ -2,9 +2,13 @@
   var STORAGE_KEY = "cheatsheets-hide-nav";
   var CLASS_NAME = "sidebar-hidden";
   var BTN_ID = "sidebar-toggle-btn";
+  var SECTION_ID = "header-section-topic";
   var DESKTOP_MQL = window.matchMedia
     ? window.matchMedia("(min-width: 76.25em)")
     : null;
+  var scrollBound = false;
+  var rafPending = false;
+  var cachedHeadings = [];
 
   var ICON_SVG =
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
@@ -43,14 +47,93 @@
     syncSidebar();
   }
 
-  function mountButton() {
+  function getCleanHeadingText(el) {
+    var clone = el.cloneNode(true);
+    var links = clone.querySelectorAll(".headerlink");
+    for (var i = 0; i < links.length; i++) {
+      links[i].remove();
+    }
+    return (clone.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  function ensureSectionCrumb() {
+    var ellipsis = document.querySelector(".md-header__title > .md-header__ellipsis");
+    if (!ellipsis) return null;
+    var el = document.getElementById(SECTION_ID);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = SECTION_ID;
+      el.className = "md-header__topic md-header__topic--section";
+      el.hidden = true;
+      var span = document.createElement("span");
+      span.className = "md-ellipsis";
+      el.appendChild(span);
+      ellipsis.appendChild(el);
+    }
+    return el;
+  }
+
+  function updateSectionCrumb() {
+    rafPending = false;
+    var el = ensureSectionCrumb();
+    if (!el) return;
+    var span = el.querySelector(".md-ellipsis");
+    if (!span) return;
+
+    if (!cachedHeadings.length) {
+      el.hidden = true;
+      span.textContent = "";
+      return;
+    }
+
+    var header = document.querySelector(".md-header");
+    var threshold = (header ? header.getBoundingClientRect().height : 48) + 40;
+    var active = "";
+    for (var i = 0; i < cachedHeadings.length; i++) {
+      if (cachedHeadings[i].getBoundingClientRect().top <= threshold) {
+        active = getCleanHeadingText(cachedHeadings[i]);
+      } else {
+        break;
+      }
+    }
+
+    if (active) {
+      span.textContent = active;
+      el.hidden = false;
+    } else {
+      span.textContent = "";
+      el.hidden = true;
+    }
+  }
+
+  function scheduleSectionUpdate() {
+    if (rafPending) return;
+    rafPending = true;
+    if (window.requestAnimationFrame) {
+      window.requestAnimationFrame(updateSectionCrumb);
+    } else {
+      updateSectionCrumb();
+    }
+  }
+
+  function refreshHeadings() {
+    cachedHeadings = Array.prototype.slice.call(
+      document.querySelectorAll(".md-content__inner h2")
+    );
+    ensureSectionCrumb();
+    updateSectionCrumb();
+    if (!scrollBound) {
+      scrollBound = true;
+      window.addEventListener("scroll", scheduleSectionUpdate, { passive: true });
+      window.addEventListener("resize", scheduleSectionUpdate, { passive: true });
+    }
+  }
+
+  function mountUI() {
     var header = document.querySelector(".md-header__inner");
     var title = document.querySelector(".md-header__title");
-    if (!header || !title) return;
-
-    var btn = document.getElementById(BTN_ID);
-    if (!btn) {
-      btn = document.createElement("button");
+    if (header && title && !document.getElementById(BTN_ID)) {
+      var btn = document.createElement("button");
       btn.id = BTN_ID;
       btn.type = "button";
       btn.className = "md-header__button md-icon sidebar-toggle-btn";
@@ -69,19 +152,20 @@
     }
 
     syncSidebar();
+    refreshHeadings();
   }
 
   restoreState();
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountButton);
+    document.addEventListener("DOMContentLoaded", mountUI);
   } else {
-    mountButton();
+    mountUI();
   }
 
   // Re-sync after Material for MkDocs instant navigation swaps page DOM
   if (typeof document$ !== "undefined" && document$.subscribe) {
-    document$.subscribe(mountButton);
+    document$.subscribe(mountUI);
   }
 
   // Re-sync if viewport crosses mobile/desktop breakpoint
