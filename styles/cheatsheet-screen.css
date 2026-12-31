@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Screen-only readability tweaks for Material for MkDocs
+   (Does NOT affect A4 / Legal @media print rules.)
+   ========================================================================== */
+
+@media screen {
+  /* Wider content area so 3-4 column command tables fit without cramping */
+  .md-grid {
+    max-width: 85rem;
+  }
+
+  /* Clearer section hierarchy */
+  .md-typeset h2 {
+    margin-top: 1.8em;
+    padding-bottom: 0.25em;
+    border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  }
+
+  /* Slightly larger, easier-to-scan tables with subtle striping */
+  .md-typeset table:not([class]) {
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  .md-typeset table:not([class]) th {
+    background-color: var(--md-default-fg-color--lightest);
+    font-weight: 700;
+    padding: 0.55em 0.75em;
+    white-space: nowrap;
+  }
+
+  .md-typeset table:not([class]) td {
+    padding: 0.5em 0.75em;
+    vertical-align: top;
+  }
+
+  .md-typeset table:not([class]) tbody tr:nth-child(even) {
+    background-color: color-mix(in srgb, var(--md-default-fg-color--lightest) 45%, transparent);
+  }
+
+  /* Better breathing room for inline code inside prose & tables */
+  .md-typeset code {
+    padding: 0.1em 0.32em;
+    border-radius: 0.2rem;
+  }
+
+  /* Show a subtle divider on screen where printed pages break */
+  .page-break {
+    visibility: visible;
+    height: auto;
+    margin: 2.2rem 0 1.6rem;
+    border-top: 1px dashed var(--md-default-fg-color--lighter);
+    position: relative;
+  }
+
+  .page-break::after {
+    content: "Next printed page";
+    position: absolute;
+    top: -0.68rem;
+    right: 0.75rem;
+    padding: 0 0.5rem;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--light);
+    background: var(--md-default-bg-color);
+  }
+}
+
+@media print {
+  .page-break::after {
+    display: none !important;
+    content: none !important;
+  }
+}
