@@ -74,3 +74,6 @@ nav:
   - Systemd & Logs:
       - "10. systemd & Services": 10_systemd_services_and_units.md
       - "11. journalctl Logs": 11_journalctl_logs.md
+
+extra:
+  generator: false
