@@ -48,26 +48,8 @@ extra_css:
   - styles/cheatsheet-screen.css
   - styles/cheatsheet-a4.css   # Swap to cheatsheet-legal.css for Legal print
 
-nav:
-  - Overview: index.md
-  - Bash Scripting:
-      - "01. Foundations & First Script": 01_bash_foundations_and_first_script.md
-      - "02. Data, Quoting & Input": 02_bash_data_quoting_and_input.md
-      - "03. Exit Codes & Control Flow": 03_bash_exit_codes_and_control_flow.md
-      - "04. Loops, Arrays & Math": 04_bash_loops_arrays_and_math.md
-      - "05. Pipes, Redirection & Text": 05_bash_pipes_redirection_and_text.md
-      - "06. Functions, Strict Mode & cron": 06_bash_production_functions_strict_cron.md
-  - Linux CLI & Processes:
-      - "07. grep & Regex": 07_grep_and_regex.md
-      - "09. Job Control": 09_linux_job_control.md
-      - "12. pgrep & pkill": 12_pgrep_and_pkill.md
-  - Storage & Binaries:
-      - "08. Filesystems, Links & lsof": 08_linux_filesystems_links_open_files.md
-      - "13. file, ldd & ELF Inspection": 13_file_and_ldd.md
-  - Systemd & Logs:
-      - "10. systemd Services & Units": 10_systemd_services_and_units.md
-      - "11. journalctl Logs": 11_journalctl_logs.md
-
+extra_javascript:
+  - styles/sidebar-toggle.js
 
 nav:
   - Overview: index.md

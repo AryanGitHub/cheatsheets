@@ -65,11 +65,36 @@
     color: var(--md-default-fg-color--light);
     background: var(--md-default-bg-color);
   }
+
+  /* Desktop "Hide menu" toggle button (hidden on mobile where drawer exists) */
+  .sidebar-toggle-btn {
+    display: none;
+  }
+}
+
+@media screen and (min-width: 76.25em) {
+  .sidebar-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html.sidebar-hidden .md-sidebar--primary {
+    display: none;
+  }
+
+  .sidebar-toggle-btn[aria-pressed="true"] {
+    opacity: 0.65;
+  }
 }
 
 @media print {
   .page-break::after {
     display: none !important;
     content: none !important;
+  }
+
+  .sidebar-toggle-btn {
+    display: none !important;
   }
 }
