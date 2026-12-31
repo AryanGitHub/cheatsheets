@@ -1,6 +1,8 @@
 (function () {
   var STORAGE_KEY = "cheatsheets-hide-nav";
   var FONT_SCALE_KEY = "cheatsheets-font-scale";
+  var WIDE_KEY = "cheatsheets-wide-mode";
+  var WIDE_CLASS = "reading-wide";
   var FONT_SCALES = [0.85, 0.92, 1, 1.1, 1.2, 1.3];
   var DEFAULT_SCALE_IDX = 2;
   var fontScaleIdx = DEFAULT_SCALE_IDX;
@@ -9,6 +11,7 @@
   var SECTION_ID = "header-section-topic";
   var TOC_ACTIONS_ID = "toc-actions-bar";
   var TOC_FONT_BAR_ID = "toc-font-bar";
+  var TOC_WIDTH_BAR_ID = "toc-width-bar";
   var TOC_DRAWER_CLASS = "toc-drawer-open";
   var TOC_FAB_ID = "toc-fab-btn";
   var TOC_BACKDROP_ID = "toc-backdrop";
@@ -85,10 +88,29 @@
     }
   }
 
+  function applyWideMode(isWide, save) {
+    document.documentElement.classList.toggle(WIDE_CLASS, Boolean(isWide));
+    if (save) {
+      try {
+        localStorage.setItem(WIDE_KEY, isWide ? "1" : "0");
+      } catch (_) {}
+    }
+    var bar = document.getElementById(TOC_WIDTH_BAR_ID);
+    if (bar) {
+      var compactBtn = bar.querySelector("[data-width-mode=\"compact\"]");
+      var wideBtn = bar.querySelector("[data-width-mode=\"wide\"]");
+      if (compactBtn) compactBtn.setAttribute("aria-pressed", isWide ? "false" : "true");
+      if (wideBtn) wideBtn.setAttribute("aria-pressed", isWide ? "true" : "false");
+    }
+  }
+
   function restoreState() {
     try {
       if (localStorage.getItem(STORAGE_KEY) === "1") {
         document.documentElement.classList.add(CLASS_NAME);
+      }
+      if (localStorage.getItem(WIDE_KEY) === "1") {
+        document.documentElement.classList.add(WIDE_CLASS);
       }
       var savedScale = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
       if (!isNaN(savedScale)) {
@@ -97,6 +119,7 @@
       }
     } catch (_) {}
     applyFontScale(fontScaleIdx, false);
+    applyWideMode(document.documentElement.classList.contains(WIDE_CLASS), false);
     syncSidebar();
   }
 
@@ -466,6 +489,43 @@
       fontBar.appendChild(incBtn);
       inner.appendChild(fontBar);
       applyFontScale(fontScaleIdx, false);
+    }
+
+    if (!document.getElementById(TOC_WIDTH_BAR_ID)) {
+      var widthBar = document.createElement("div");
+      widthBar.id = TOC_WIDTH_BAR_ID;
+      widthBar.className = "toc-width-bar";
+      widthBar.setAttribute("role", "group");
+      widthBar.setAttribute("aria-label", "Reading width");
+
+      var compactBtn = document.createElement("button");
+      compactBtn.type = "button";
+      compactBtn.className = "toc-width-btn";
+      compactBtn.dataset.widthMode = "compact";
+      compactBtn.textContent = "Compact";
+      compactBtn.title = "Narrow centered column (52rem)";
+      compactBtn.addEventListener("click", function () {
+        applyWideMode(false, true);
+        refreshTableScrollCues();
+        updateReadingProgress();
+      });
+
+      var wideBtn = document.createElement("button");
+      wideBtn.type = "button";
+      wideBtn.className = "toc-width-btn";
+      wideBtn.dataset.widthMode = "wide";
+      wideBtn.textContent = "Wide";
+      wideBtn.title = "Expand to full available width";
+      wideBtn.addEventListener("click", function () {
+        applyWideMode(true, true);
+        refreshTableScrollCues();
+        updateReadingProgress();
+      });
+
+      widthBar.appendChild(compactBtn);
+      widthBar.appendChild(wideBtn);
+      inner.appendChild(widthBar);
+      applyWideMode(document.documentElement.classList.contains(WIDE_CLASS), false);
     }
 
     if (document.getElementById(TOC_ACTIONS_ID)) return;

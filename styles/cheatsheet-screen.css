@@ -63,6 +63,11 @@
     padding-right: 0.8rem;
   }
 
+  /* Wide reading-width toggle (desktop only) */
+  .toc-width-bar {
+    display: none;
+  }
+
   /* Clearer, high-contrast section titles (scoped to .md-content so search dropdown stays clean) */
   .md-content .md-typeset h1 {
     font-size: 1.8em;
@@ -732,6 +737,49 @@
 }
 
 @media screen and (min-width: 76.25em) {
+  /* Wide reading-width mode: fill space between sidebars (even wider with Hide menu) */
+  html.reading-wide .md-grid {
+    max-width: 96rem;
+  }
+
+  html.reading-wide .md-content__inner {
+    max-width: none;
+  }
+
+  .toc-width-bar {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.35rem;
+    padding: 0 0.2rem;
+  }
+
+  .toc-width-btn {
+    flex: 1 1 0;
+    padding: 0.28rem 0.4rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--md-default-fg-color--light);
+    background-color: var(--md-default-bg-color);
+    border: 1px solid var(--cs-panel-border);
+    border-radius: 0.28rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .toc-width-btn:hover {
+    border-color: var(--md-accent-fg-color);
+    color: var(--md-accent-fg-color);
+    background-color: var(--cs-toc-active-bg);
+  }
+
+  .toc-width-btn[aria-pressed="true"] {
+    color: var(--md-accent-fg-color);
+    border-color: var(--md-accent-fg-color);
+    background-color: var(--cs-toc-active-bg);
+    font-weight: 700;
+  }
+
   /* Left Navigation panel (desktop only so mobile drawer stays intact) */
   .md-sidebar--primary .md-sidebar__scrollwrap {
     --md-default-bg-color: var(--cs-nav-bg);
@@ -800,6 +848,7 @@
   .md-header__button.sidebar-toggle-btn,
   .toc-actions,
   .toc-font-bar,
+  .toc-width-bar,
   .toc-fab,
   .toc-backdrop,
   .toc-close-btn,
