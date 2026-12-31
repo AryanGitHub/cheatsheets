@@ -96,8 +96,7 @@
   }
 
   function ensureProgressBar() {
-    var header = document.querySelector(".md-header");
-    if (!header) return null;
+    if (!document.body) return null;
     var wrap = document.getElementById(PROGRESS_ID);
     if (!wrap) {
       wrap = document.createElement("div");
@@ -107,7 +106,7 @@
       var bar = document.createElement("div");
       bar.className = "reading-progress__bar";
       wrap.appendChild(bar);
-      header.appendChild(wrap);
+      document.body.appendChild(wrap);
     }
     return wrap.firstElementChild;
   }
@@ -115,11 +114,21 @@
   function updateReadingProgress() {
     var bar = ensureProgressBar();
     if (!bar) return;
-    var scrollable = document.documentElement.scrollHeight - window.innerHeight;
-    var ratio = scrollable > 0
-      ? Math.min(1, Math.max(0, window.scrollY / scrollable))
+    var scrollTop =
+      window.scrollY ||
+      window.pageYOffset ||
+      document.documentElement.scrollTop ||
+      (document.body ? document.body.scrollTop : 0) ||
+      0;
+    var docHeight = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    var scrollable = docHeight - window.innerHeight;
+    var pct = scrollable > 0
+      ? Math.min(100, Math.max(0, (scrollTop / scrollable) * 100))
       : 0;
-    bar.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+    bar.style.width = pct.toFixed(2) + "%";
   }
 
   function updateSectionCrumb() {
@@ -175,6 +184,10 @@
     if (!scrollBound) {
       scrollBound = true;
       window.addEventListener("scroll", scheduleSectionUpdate, { passive: true });
+      document.addEventListener("scroll", scheduleSectionUpdate, {
+        passive: true,
+        capture: true
+      });
       window.addEventListener("resize", scheduleSectionUpdate, { passive: true });
     }
   }

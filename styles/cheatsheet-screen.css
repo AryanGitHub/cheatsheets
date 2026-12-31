@@ -30,24 +30,23 @@
     max-width: 78rem;
   }
 
-  /* Thin reading progress bar along the bottom edge of the sticky header */
+  /* Fixed reading progress bar along the very top edge of the viewport */
   .reading-progress {
-    position: absolute;
+    position: fixed;
+    top: 0;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 2.5px;
-    background-color: rgba(255, 255, 255, 0.14);
+    z-index: 10;
+    height: 4px;
+    background-color: rgba(255, 255, 255, 0.22);
     pointer-events: none;
   }
 
   .reading-progress__bar {
     height: 100%;
-    width: 100%;
-    background-color: var(--md-accent-fg-color);
-    transform: scaleX(0);
-    transform-origin: left center;
-    will-change: transform;
+    width: 0%;
+    background-color: #00e5c3;
+    box-shadow: 0 0 6px rgba(0, 229, 195, 0.55);
   }
 
   .md-content__inner {
