@@ -4,10 +4,18 @@
   var BTN_ID = "sidebar-toggle-btn";
   var SECTION_ID = "header-section-topic";
   var TOC_ACTIONS_ID = "toc-actions-bar";
+  var TOC_DRAWER_CLASS = "toc-drawer-open";
+  var TOC_FAB_ID = "toc-fab-btn";
+  var TOC_BACKDROP_ID = "toc-backdrop";
+  var TOC_CLOSE_ID = "toc-close-btn";
   var DESKTOP_MQL = window.matchMedia
     ? window.matchMedia("(min-width: 76.25em)")
     : null;
+  var TOC_SIDEBAR_MQL = window.matchMedia
+    ? window.matchMedia("(min-width: 60em)")
+    : null;
   var scrollBound = false;
+  var drawerGlobalBound = false;
   var rafPending = false;
   var cachedHeadings = [];
 
@@ -21,6 +29,11 @@
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
     '<rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    "</svg>";
+
+  var TOC_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M4 6h16M4 12h11M4 18h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>' +
     "</svg>";
 
   function isHidden() {
@@ -136,6 +149,197 @@
     }
   }
 
+  function closeTocDrawer() {
+    document.documentElement.classList.remove(TOC_DRAWER_CLASS);
+    var fab = document.getElementById(TOC_FAB_ID);
+    if (fab) fab.setAttribute("aria-expanded", "false");
+    var sidebar = document.querySelector(".md-sidebar--secondary");
+    if (sidebar) {
+      sidebar.style.transition = "";
+      sidebar.style.transform = "";
+    }
+    var backdrop = document.getElementById(TOC_BACKDROP_ID);
+    if (backdrop) {
+      backdrop.style.transition = "";
+      backdrop.style.opacity = "";
+    }
+  }
+
+  function openTocDrawer() {
+    // Close Material's left drawer if open so drawers never stack
+    var leftToggle = document.getElementById("__drawer");
+    if (leftToggle && leftToggle.checked) leftToggle.checked = false;
+    document.documentElement.classList.add(TOC_DRAWER_CLASS);
+    var fab = document.getElementById(TOC_FAB_ID);
+    if (fab) fab.setAttribute("aria-expanded", "true");
+  }
+
+  function bindSwipeToClose(sidebar) {
+    if (sidebar.dataset.tocSwipeBound === "1") return;
+    sidebar.dataset.tocSwipeBound = "1";
+
+    var startX = 0;
+    var startY = 0;
+    var lastDx = 0;
+    var dragging = false;
+    var lockedAxis = "";
+
+    sidebar.addEventListener(
+      "touchstart",
+      function (e) {
+        if (
+          !document.documentElement.classList.contains(TOC_DRAWER_CLASS) ||
+          (TOC_SIDEBAR_MQL && TOC_SIDEBAR_MQL.matches) ||
+          !e.touches ||
+          e.touches.length !== 1
+        ) {
+          return;
+        }
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        lastDx = 0;
+        dragging = true;
+        lockedAxis = "";
+      },
+      { passive: true }
+    );
+
+    sidebar.addEventListener(
+      "touchmove",
+      function (e) {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        var dx = e.touches[0].clientX - startX;
+        var dy = e.touches[0].clientY - startY;
+
+        if (!lockedAxis) {
+          if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+          lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+        }
+        if (lockedAxis !== "x") return;
+
+        lastDx = Math.max(0, dx);
+        sidebar.style.transition = "none";
+        sidebar.style.transform = "translateX(" + lastDx + "px)";
+
+        var backdrop = document.getElementById(TOC_BACKDROP_ID);
+        if (backdrop) {
+          var width = sidebar.getBoundingClientRect().width || 280;
+          var ratio = Math.max(0, 1 - lastDx / width);
+          backdrop.style.transition = "none";
+          backdrop.style.opacity = String(ratio);
+        }
+      },
+      { passive: true }
+    );
+
+    function finishDrag() {
+      if (!dragging) return;
+      dragging = false;
+      var shouldClose = lockedAxis === "x" && lastDx > 65;
+      sidebar.style.transition = "";
+      sidebar.style.transform = "";
+      var backdrop = document.getElementById(TOC_BACKDROP_ID);
+      if (backdrop) {
+        backdrop.style.transition = "";
+        backdrop.style.opacity = "";
+      }
+      if (shouldClose) {
+        closeTocDrawer();
+      }
+    }
+
+    sidebar.addEventListener("touchend", finishDrag, { passive: true });
+    sidebar.addEventListener("touchcancel", finishDrag, { passive: true });
+
+    // Close drawer cleanly when tapping any heading link inside it
+    sidebar.addEventListener("click", function (e) {
+      if (
+        document.documentElement.classList.contains(TOC_DRAWER_CLASS) &&
+        e.target &&
+        e.target.closest &&
+        e.target.closest(".md-nav__link[href]")
+      ) {
+        closeTocDrawer();
+      }
+    });
+  }
+
+  function mountMobileTocDrawer() {
+    if (!document.body) return;
+    var sidebar = document.querySelector(".md-sidebar--secondary");
+    var tocList = document.querySelector(".md-sidebar--secondary [data-md-component=\"toc\"]");
+    var hasToc = Boolean(sidebar && tocList && tocList.children.length);
+
+    var fab = document.getElementById(TOC_FAB_ID);
+    if (!fab) {
+      fab = document.createElement("button");
+      fab.id = TOC_FAB_ID;
+      fab.type = "button";
+      fab.className = "toc-fab";
+      fab.innerHTML = TOC_SVG + "<span>TOC</span>";
+      fab.setAttribute("aria-label", "Open table of contents");
+      fab.setAttribute("aria-expanded", "false");
+      fab.addEventListener("click", openTocDrawer);
+      document.body.appendChild(fab);
+    }
+    fab.hidden = !hasToc;
+
+    var backdrop = document.getElementById(TOC_BACKDROP_ID);
+    if (!backdrop) {
+      backdrop = document.createElement("div");
+      backdrop.id = TOC_BACKDROP_ID;
+      backdrop.className = "toc-backdrop";
+      backdrop.setAttribute("aria-hidden", "true");
+      backdrop.addEventListener("click", closeTocDrawer);
+      document.body.appendChild(backdrop);
+    }
+
+    if (hasToc) {
+      var title = sidebar.querySelector('.md-nav__title[for="__toc"]');
+      if (title && !document.getElementById(TOC_CLOSE_ID)) {
+        var closeBtn = document.createElement("button");
+        closeBtn.id = TOC_CLOSE_ID;
+        closeBtn.type = "button";
+        closeBtn.className = "toc-close-btn";
+        closeBtn.setAttribute("aria-label", "Close table of contents");
+        closeBtn.innerHTML = "&times;";
+        closeBtn.addEventListener("click", function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          closeTocDrawer();
+        });
+        title.appendChild(closeBtn);
+      }
+      bindSwipeToClose(sidebar);
+    }
+
+    if (!drawerGlobalBound) {
+      drawerGlobalBound = true;
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeTocDrawer();
+      });
+      var leftToggle = document.getElementById("__drawer");
+      if (leftToggle) {
+        leftToggle.addEventListener("change", function () {
+          if (leftToggle.checked) closeTocDrawer();
+        });
+      }
+      if (TOC_SIDEBAR_MQL) {
+        var onBreakpoint = function (ev) {
+          if (ev.matches) closeTocDrawer();
+        };
+        if (TOC_SIDEBAR_MQL.addEventListener) {
+          TOC_SIDEBAR_MQL.addEventListener("change", onBreakpoint);
+        } else if (TOC_SIDEBAR_MQL.addListener) {
+          TOC_SIDEBAR_MQL.addListener(onBreakpoint);
+        }
+      }
+    }
+
+    // Ensure drawer resets when navigating between pages
+    closeTocDrawer();
+  }
+
   function mountTocActions() {
     var inner = document.querySelector(".md-sidebar--secondary .md-sidebar__inner");
     var tocList = document.querySelector(".md-sidebar--secondary [data-md-component=\"toc\"]");
@@ -152,6 +356,7 @@
     topBtn.textContent = "↑ Top";
     topBtn.title = "Scroll to top";
     topBtn.addEventListener("click", function () {
+      closeTocDrawer();
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
@@ -161,6 +366,7 @@
     printBtn.innerHTML = PRINT_SVG + "<span>Print</span>";
     printBtn.title = "Print this cheat sheet (A4 / Legal)";
     printBtn.addEventListener("click", function () {
+      closeTocDrawer();
       window.print();
     });
 
@@ -194,6 +400,7 @@
     syncSidebar();
     refreshHeadings();
     mountTocActions();
+    mountMobileTocDrawer();
   }
 
   restoreState();
