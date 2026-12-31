@@ -89,6 +89,52 @@
     border-radius: 0.2rem;
   }
 
+  /* Blockquotes & callout cards (screen-only; print CSS stays untouched) */
+  [dir="ltr"] .md-content .md-typeset blockquote {
+    margin: 0.9rem 0;
+    padding: 0.65rem 0.9rem;
+    color: var(--md-default-fg-color);
+    background-color: var(--cs-callout-bg);
+    border: 1px solid var(--cs-callout-border);
+    border-left: 4px solid var(--md-accent-fg-color);
+    border-radius: 0 0.38rem 0.38rem 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+
+  .md-content .md-typeset blockquote > p {
+    margin: 0.35rem 0;
+  }
+
+  .md-content .md-typeset blockquote > p:first-child {
+    margin-top: 0;
+  }
+
+  .md-content .md-typeset blockquote > p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Top metadata card directly beneath H1 */
+  [dir="ltr"] .md-content .md-typeset h1 + blockquote {
+    background-color: var(--cs-meta-bg);
+    border-color: var(--cs-panel-border);
+    border-left-color: var(--cs-meta-accent);
+    font-size: 0.76rem;
+    margin-top: 0.5rem;
+    margin-bottom: 1.15rem;
+  }
+
+  /* Subtle printed-page continuation banner directly beneath .page-break */
+  [dir="ltr"] .md-content .md-typeset .page-break + blockquote {
+    background-color: var(--cs-meta-bg);
+    border-color: var(--cs-panel-border);
+    border-left: 3px solid var(--md-default-fg-color--light);
+    font-size: 0.73rem;
+    padding: 0.4rem 0.8rem;
+    margin-top: 0;
+    margin-bottom: 1rem;
+  }
+
   /* Show a subtle divider on screen where printed pages break */
   .page-break {
     visibility: visible;
@@ -111,11 +157,15 @@
     background: var(--md-default-bg-color);
   }
 
-  /* Subtle side-panel, heading-banner & TOC colors for light & dark mode */
+  /* Subtle side-panel, heading-banner, callout & TOC colors for light & dark mode */
   [data-md-color-scheme="default"] {
     --cs-nav-bg: #eef2f6;
     --cs-toc-bg: #f3f6f9;
     --cs-h2-bg: #f1f5f9;
+    --cs-meta-bg: #f4f7fa;
+    --cs-meta-accent: #64748b;
+    --cs-callout-bg: rgba(0, 150, 136, 0.08);
+    --cs-callout-border: rgba(0, 150, 136, 0.28);
     --cs-panel-border: #dbe2ea;
     --cs-toc-hover: rgba(15, 23, 42, 0.06);
     --cs-toc-active-bg: rgba(0, 150, 136, 0.12);
@@ -125,6 +175,10 @@
     --cs-nav-bg: #262b36;
     --cs-toc-bg: #232833;
     --cs-h2-bg: #262b36;
+    --cs-meta-bg: #262b36;
+    --cs-meta-accent: #94a3b8;
+    --cs-callout-bg: rgba(77, 182, 172, 0.11);
+    --cs-callout-border: rgba(77, 182, 172, 0.32);
     --cs-panel-border: #343b49;
     --cs-toc-hover: rgba(255, 255, 255, 0.07);
     --cs-toc-active-bg: rgba(77, 182, 172, 0.16);
