@@ -1,0 +1,1692 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://aryangithub.github.io/cheatsheets/07_grep_and_regex/">
+      
+      
+        <link rel="prev" href="../06_bash_production_functions_strict_cron/">
+      
+      
+        <link rel="next" href="../09_linux_job_control/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>07. grep & Regex - Linux & Bash Cheat Sheets</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../styles/cheatsheet-screen.css">
+    
+      <link rel="stylesheet" href="../styles/cheatsheet-a4.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#07-grep-regex" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Linux &amp; Bash Cheat Sheets" class="md-header__button md-logo" aria-label="Linux & Bash Cheat Sheets" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Linux & Bash Cheat Sheets
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              07. grep & Regex
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Linux &amp; Bash Cheat Sheets" class="md-nav__button md-logo" aria-label="Linux & Bash Cheat Sheets" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Linux & Bash Cheat Sheets
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bash Scripting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Bash Scripting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_bash_foundations_and_first_script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01. Bash Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_bash_data_quoting_and_input/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02. Variables & Input
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_bash_exit_codes_and_control_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03. Exit Codes & If/Else
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_bash_loops_arrays_and_math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04. Loops, Arrays & Math
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_bash_pipes_redirection_and_text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05. Pipes & Redirection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_bash_production_functions_strict_cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06. Functions & Cron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux CLI & Processes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Linux CLI & Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07. grep & Regex
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07. grep & Regex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference-grep-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Reference: grep Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-concepts-bricks-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Concepts: Bricks 1–3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-concepts-bricks-45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Concepts: Bricks 4–5
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core Concepts: Bricks 4–5">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quick-comparison-vs-vs-vs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Comparison: [...] vs. [^...] vs. (...) vs. \[...\]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basic-regex-grep-vs-extended-regex-grep-e" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic Regex (grep) vs. Extended Regex (grep -E)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ Common Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-regex-out-loud" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading Regex Out Loud
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recall-scenarios-serverlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recall Scenarios (server.log)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipeline-breakdown-scenario-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pipeline Breakdown (Scenario 11)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_linux_job_control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09. Job Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_pgrep_and_pkill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. pgrep & pkill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage & Binaries
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Storage & Binaries
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_linux_filesystems_links_open_files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08. Filesystems & Links
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../13_file_and_ldd/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. file, ldd & ELF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Systemd & Logs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Systemd & Logs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_systemd_services_and_units/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. systemd & Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_journalctl_logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. journalctl Logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference-grep-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Reference: grep Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-concepts-bricks-13" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Concepts: Bricks 1–3
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#core-concepts-bricks-45" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Concepts: Bricks 4–5
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Core Concepts: Bricks 4–5">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#quick-comparison-vs-vs-vs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Comparison: [...] vs. [^...] vs. (...) vs. \[...\]
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#basic-regex-grep-vs-extended-regex-grep-e" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Basic Regex (grep) vs. Extended Regex (grep -E)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#common-mistakes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ Common Mistakes
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-regex-out-loud" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading Regex Out Loud
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recall-scenarios-serverlog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recall Scenarios (server.log)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#pipeline-breakdown-scenario-11" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Pipeline Breakdown (Scenario 11)
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Overview
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Linux CLI & Processes
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="07-grep-regex">07. <code>grep</code> &amp; Regex<a class="headerlink" href="#07-grep-regex" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Series:</strong> Linux CLI &amp; Text Processing · <strong>Pages:</strong> 3 (Page 1: Flags &amp; Bricks 1–3 / Page 2: Bricks 4–5, BRE vs. ERE &amp; Mistakes / Page 3: Reading Regex &amp; 11 Scenarios)
+<strong>Scope:</strong> Complete <code>grep</code> command flags, the 5 regex LEGO bricks, Basic vs. Extended regex (<code>-E</code> / <code>-F</code>), common pitfalls, and <code>server.log</code> troubleshooting scenarios.</p>
+</blockquote>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><a href="#__codelineno-0-1"><span class="linenos" data-linenos="1 "></span></a>Usage: grep [options] 'pattern' [file...]   |   Direct file: grep 'ERROR' server.log   |   Pipe: history | grep 'tmux'
+</span></code></pre></div>
+<blockquote>
+<p><strong>Golden Habit:</strong> Always wrap your pattern in <strong>single quotes (<code>'...'</code>)</strong>. Without them, your shell may expand <code>$</code> or <code>*</code> before <code>grep</code> sees them.</p>
+</blockquote>
+<h2 id="quick-reference-grep-flags">Quick Reference: <code>grep</code> Flags<a class="headerlink" href="#quick-reference-grep-flags" title="Permanent link">&para;</a></h2>
+<p><em>Flags combine in any order (e.g. <code>grep -in</code>, <code>grep -Ew</code>).</em></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Flag</th>
+<th style="text-align: left;">Meaning</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>-i</code></strong></td>
+<td style="text-align: left;">Ignore case</td>
+<td style="text-align: left;"><code>grep -i 'error' server.log</code></td>
+<td style="text-align: left;">Matches <code>error</code>, <code>Error</code>, and <code>ERROR</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-n</code></strong></td>
+<td style="text-align: left;">Line numbers</td>
+<td style="text-align: left;"><code>grep -n 'error' server.log</code></td>
+<td style="text-align: left;">Shows the line number for each match</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-r</code></strong></td>
+<td style="text-align: left;">Recursive</td>
+<td style="text-align: left;"><code>grep -rn 'TODO' .</code></td>
+<td style="text-align: left;">Searches all files inside a folder and its subfolders</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-v</code></strong></td>
+<td style="text-align: left;">Invert match</td>
+<td style="text-align: left;"><code>grep -v '^#' server.log</code></td>
+<td style="text-align: left;">Prints lines that do <strong>not</strong> match</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-c</code></strong></td>
+<td style="text-align: left;">Count</td>
+<td style="text-align: left;"><code>grep -c 'WARN' server.log</code></td>
+<td style="text-align: left;">Prints only the number of matching lines</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-l</code></strong></td>
+<td style="text-align: left;">Files only</td>
+<td style="text-align: left;"><code>grep -rl 'apiKey' .</code></td>
+<td style="text-align: left;">Lists only filenames that contain a match</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-w</code></strong></td>
+<td style="text-align: left;">Whole word</td>
+<td style="text-align: left;"><code>grep -nw 'admin' server.log</code></td>
+<td style="text-align: left;">Matches <code>admin</code>; skips <code>administrator</code> and <code>product_404</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-E</code></strong></td>
+<td style="text-align: left;">Extended regex</td>
+<td style="text-align: left;"><code>grep -E 'WARN&#124;ERROR' server.log</code></td>
+<td style="text-align: left;">Enables modern <code>+</code>, <code>?</code>, <code>{ }</code>, <code>&#124;</code>, <code>( )</code> without backslashes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-F</code></strong></td>
+<td style="text-align: left;">Fixed string</td>
+<td style="text-align: left;"><code>grep -F '$49.99' server.log</code></td>
+<td style="text-align: left;">Turns regex <strong>off</strong> (treats <code>.</code>, <code>$</code>, <code>[</code> as plain literal text)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-A N</code> / <code>-B N</code> / <code>-C N</code></strong></td>
+<td style="text-align: left;">Context lines</td>
+<td style="text-align: left;"><code>grep -A 2 '500' server.log</code></td>
+<td style="text-align: left;">Shows <code>N</code> lines <strong>A</strong>fter, <strong>B</strong>efore, or around (<strong>C</strong>ontext) a match</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>-o</code></strong></td>
+<td style="text-align: left;">Only match</td>
+<td style="text-align: left;"><code>grep -oE 'user=[a-z]+' server.log</code></td>
+<td style="text-align: left;">Prints <strong>only</strong> the matched text instead of the whole line</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>--exclude-dir</code></strong></td>
+<td style="text-align: left;">Skip folders</td>
+<td style="text-align: left;"><code>grep -rn --exclude-dir={.git,node_modules} 'pat' .</code></td>
+<td style="text-align: left;">Excludes folders in recursive search (no short flag; no spaces after commas)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="core-concepts-bricks-13">Core Concepts: Bricks 1–3<a class="headerlink" href="#core-concepts-bricks-13" title="Permanent link">&para;</a></h2>
+<p><em>Think of regex as <code>Ctrl + F</code> with superpowers.</em></p>
+<ul>
+<li><strong>Brick 1 — Plain Text:</strong> Letters/numbers match literally, 1 char at a time (<code>cat</code> matches <code>cat</code>, <code>catalog</code>, <code>scatter</code>).</li>
+<li><strong>Brick 2 — Pin to Start or End (<code>^</code> front door, <code>$</code> back door):</strong></li>
+</ul>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Pattern</th>
+<th style="text-align: left;">Plain English</th>
+<th style="text-align: left;">Matches</th>
+<th style="text-align: left;">Skips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>^#</code></strong></td>
+<td style="text-align: left;">Starts with <code>#</code></td>
+<td style="text-align: left;"><code># Production Log</code></td>
+<td style="text-align: left;"><code>item #1</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>OK$</code></strong></td>
+<td style="text-align: left;">Ends with <code>OK</code></td>
+<td style="text-align: left;"><code>GET /api/health 200 OK</code></td>
+<td style="text-align: left;"><code>OKAY</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>^$</code></strong></td>
+<td style="text-align: left;">Empty line</td>
+<td style="text-align: left;"><em>(blank line)</em></td>
+<td style="text-align: left;">any line with text</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Brick 3 — Wildcard (<code>.</code>) &amp; Square Brackets (3 distinct uses):</strong></li>
+<li><strong><code>.</code> (blank Scrabble tile):</strong> Matches any single character (<code>c.t</code> → <code>cat</code>, <code>cot</code>, <code>c9t</code>).</li>
+<li><strong>A. <code>[...]</code> — Pick ONE character:</strong> Always matches <strong>1 single char</strong>:<ul>
+<li><code>[45]</code> → <code>4</code> or <code>5</code> · <code>[3-5]</code> → <code>3</code>, <code>4</code>, or <code>5</code> (e.g. <code>08:0[3-5]</code> → <code>08:03</code>, <code>08:04</code>, <code>08:05</code>)</li>
+<li><code>[0-9]</code> → any digit · <code>[a-z]</code> → any lowercase letter (add <code>+</code> for multi-char: <code>[a-z]+</code> → <code>admin</code>)</li>
+</ul>
+</li>
+<li><strong>B. <code>[^...]</code> — Pick ONE character NOT listed:</strong> <code>^</code> as the <strong>first char inside <code>[...]</code></strong> means <strong>"anything EXCEPT"</strong> (outside <code>[...]</code>, <code>^</code> means start-of-line).<ul>
+<li><code>[^]]</code> → any char except <code>]</code> · <code>[^]]+</code> → grab chars until <code>]</code> (prevents greedy overshoot)</li>
+</ul>
+</li>
+<li><strong>C. <code>\[...\]</code> — Literal square brackets:</strong> Escape with <strong><code>\</code></strong> to match real <code>[db]</code>/<code>[http]</code>:<ul>
+<li><code>grep '[db]' server.log</code> ❌ (matches <code>d</code> OR <code>b</code>) vs <code>grep '\[db\]' server.log</code> ✅ (exact <code>[db]</code>).</li>
+</ul>
+</li>
+</ul>
+<div class="page-break" style="page-break-before: always; break-before: page;"></div>
+
+<blockquote>
+<p><strong>07. <code>grep</code> &amp; Regex — Page 2</strong> · <em>Bricks 4–5, BRE vs. ERE &amp; Mistakes</em></p>
+</blockquote>
+<h2 id="core-concepts-bricks-45">Core Concepts: Bricks 4–5<a class="headerlink" href="#core-concepts-bricks-45" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Brick 4 — Repeat Symbols (<code>?</code>, <code>+</code>, <code>*</code>, <code>{n}</code>):</strong> Apply <strong>only to the single piece directly before it</strong> (one char, <code>[...]</code>, or <code>(...)</code>):</li>
+<li><strong><code>?</code></strong> = 0 or 1 time (<code>orders?</code> → <code>order</code>, <code>orders</code>)</li>
+<li><strong><code>+</code></strong> = 1 or more (<code>user=[a-z]+</code> → <code>user=admin</code>, <code>user=guest</code>)</li>
+<li><strong><code>*</code></strong> = 0 or more; pair with <code>.</code> for <strong><code>.*</code></strong> (<strong>"anything in between"</strong>: <code>ERROR.*timeout</code> matches <code>ERROR</code> followed later on the line by <code>timeout</code>)</li>
+<li><strong><code>{n}</code> / <code>{n,m}</code></strong> = exact or range count (<code>[45][0-9]{2}</code> → <code>401</code>, <code>404</code>, <code>500</code>, <code>503</code>; <code>[0-9]{1,3}</code> → 1–3 digits)</li>
+<li><strong>Brick 5 — Grouping (<code>(...)</code>) and Choices (<code>|</code>):</strong> Parentheses bundle characters so <code>|</code> or repeats apply to the <strong>whole bundle</strong>:</li>
+<li><strong>With <code>|</code>:</strong> <code>GET|POST /api/checkout</code> ❌ (<code>GET</code> anywhere OR <code>POST /api/checkout</code>) vs <strong><code>(GET|POST) /api/checkout</code></strong> ✅</li>
+<li><strong>With <code>{n}</code>:</strong> <strong><code>([0-9]{1,3}\.){3}[0-9]{1,3}</code></strong> (IPv4):<ul>
+<li><code>([0-9]{1,3}\.)</code> → 1–3 digits + literal dot (<code>192.</code>)</li>
+<li><code>{3}</code> → repeat chunk 3× (<code>192.168.1.</code>)</li>
+<li><code>[0-9]{1,3}</code> → final 1–3 digits (<code>10</code>)</li>
+</ul>
+</li>
+</ul>
+<h3 id="quick-comparison-vs-vs-vs">Quick Comparison: <code>[...]</code> vs. <code>[^...]</code> vs. <code>(...)</code> vs. <code>\[...\]</code><a class="headerlink" href="#quick-comparison-vs-vs-vs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Syntax</th>
+<th style="text-align: left;">What It Means</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong><code>[...]</code></strong></td>
+<td style="text-align: left;">Pick <strong>1 character</strong> from list</td>
+<td style="text-align: left;"><code>[45]</code> or <code>[a-z]</code></td>
+<td style="text-align: left;"><code>4</code> or <code>5</code> (single char)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>[^...]</code></strong></td>
+<td style="text-align: left;">Pick <strong>1 character NOT</strong> in list</td>
+<td style="text-align: left;"><code>[^]]+</code></td>
+<td style="text-align: left;">Any text up to the next <code>]</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>(...)</code></strong></td>
+<td style="text-align: left;"><strong>Group whole words/chunks</strong> for <code>&#124;</code> or repeats</td>
+<td style="text-align: left;"><code>(GET&#124;POST)</code></td>
+<td style="text-align: left;">Whole word <code>GET</code> or <code>POST</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong><code>\[...\]</code></strong></td>
+<td style="text-align: left;">Match <strong>literal <code>[</code> and <code>]</code></strong> in text</td>
+<td style="text-align: left;"><code>\[db\]</code></td>
+<td style="text-align: left;">Literal text <code>[db]</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="basic-regex-grep-vs-extended-regex-grep-e">Basic Regex (<code>grep</code>) vs. Extended Regex (<code>grep -E</code>)<a class="headerlink" href="#basic-regex-grep-vs-extended-regex-grep-e" title="Permanent link">&para;</a></h3>
+<p><code>grep</code> (1973) only had older bricks (<code>.</code>, <code>^</code>, <code>$</code>, <code>*</code>, <code>[...]</code>). Newer bricks (<code>+</code>, <code>?</code>, <code>{ }</code>, <code>|</code>, <code>( )</code>) need backslashes in Basic Regex (<code>\+</code>, <code>\?</code>, <code>\|</code>, <code>\( \)</code>), or zero backslashes with <strong><code>grep -E</code></strong>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">What You Want</th>
+<th style="text-align: left;">Basic Regex (<code>grep</code>)</th>
+<th style="text-align: left;">Extended Regex (<code>grep -E</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>WARN</code> or <code>ERROR</code></td>
+<td style="text-align: left;"><code>grep 'WARN\&#124;ERROR' server.log</code></td>
+<td style="text-align: left;"><code>grep -E 'WARN&#124;ERROR' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">One or more letters</td>
+<td style="text-align: left;"><code>grep 'user=[a-z]\+' server.log</code></td>
+<td style="text-align: left;"><code>grep -E 'user=[a-z]+' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Optional <code>s</code></td>
+<td style="text-align: left;"><code>grep -w 'orders\?' server.log</code></td>
+<td style="text-align: left;"><code>grep -Ew 'orders?' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Exactly 2 digits</td>
+<td style="text-align: left;"><code>grep -w '[45][0-9]\{2\}' server.log</code></td>
+<td style="text-align: left;"><code>grep -Ew '[45][0-9]{2}' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Group an OR</td>
+<td style="text-align: left;"><code>grep '(GET\&#124;POST) /api/checkout' server.log</code></td>
+<td style="text-align: left;"><code>grep -E '(GET&#124;POST) /api/checkout' server.log</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Simple Rule:</strong> Always use <strong><code>grep -E</code></strong> when your pattern has <code>+</code>, <code>?</code>, <code>{ }</code>, <code>|</code>, or <code>( )</code>. Use <strong><code>grep -F</code></strong> for zero regex at all.</p>
+</blockquote>
+<h2 id="common-mistakes">⚠️ Common Mistakes<a class="headerlink" href="#common-mistakes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Mistake</th>
+<th style="text-align: left;">Why It Fails</th>
+<th style="text-align: left;">Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>grep -i 'ERROR*timeout'</code></td>
+<td style="text-align: left;"><code>*</code> repeats only <code>R</code>, not "anything in between"</td>
+<td style="text-align: left;"><code>grep -i 'ERROR.*timeout'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep '/[db/]'</code></td>
+<td style="text-align: left;">Forward slash <code>/</code> does not escape; use <strong>backslash <code>\</code></strong></td>
+<td style="text-align: left;"><code>grep '\[db\]'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep -E 'GET&#124;POST /api/checkout'</code></td>
+<td style="text-align: left;"><code>&#124;</code> splits entire pattern (<code>GET</code> anywhere OR <code>POST /api/checkout</code>)</td>
+<td style="text-align: left;"><code>grep -E '(GET&#124;POST) /api/checkout'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep -E '[45][0-9]{2}'</code></td>
+<td style="text-align: left;">Matches <code>404</code> inside <code>product_404</code></td>
+<td style="text-align: left;">Add <code>-w</code>: <code>grep -Ew '[45][0-9]{2}'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep '192.168.1.10'</code></td>
+<td style="text-align: left;"><code>.</code> is a wildcard, and it also matches <code>.100</code></td>
+<td style="text-align: left;"><code>grep -Fw '192.168.1.10'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep '--strict-mode'</code></td>
+<td style="text-align: left;"><code>grep</code> thinks <code>--strict-mode</code> is a flag</td>
+<td style="text-align: left;">Use <code>--</code>: <code>grep -- '--strict-mode'</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>grep -oE '\[.*\]'</code></td>
+<td style="text-align: left;">Greedy <code>.*</code> grabs from first <code>[</code> to last <code>]</code> on the line</td>
+<td style="text-align: left;"><code>grep -oE '\[[^]]+\]'</code></td>
+</tr>
+</tbody>
+</table>
+<div class="page-break" style="page-break-before: always; break-before: page;"></div>
+
+<blockquote>
+<p><strong>07. <code>grep</code> &amp; Regex — Page 3</strong> · <em>Reading Regex &amp; 11 Scenarios</em></p>
+</blockquote>
+<h2 id="reading-regex-out-loud">Reading Regex Out Loud<a class="headerlink" href="#reading-regex-out-loud" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong><code>^2026-12-13 08:0[3-5]:</code></strong> → <em>"Starts with <code>2026-12-13 08:0</code>, then <code>3</code>, <code>4</code>, or <code>5</code>, then <code>:</code>."</em></li>
+<li><strong><code>(GET|POST) /api/checkout</code></strong> → <em>"Either <code>GET</code> or <code>POST</code>, then a space, then <code>/api/checkout</code>."</em></li>
+<li><strong><code>\[[^]]+\]</code></strong> → <em>"A literal <code>[</code>, followed by one or more characters that are NOT <code>]</code>, followed by a literal <code>]</code>."</em></li>
+</ol>
+<h2 id="recall-scenarios-serverlog">Recall Scenarios (<code>server.log</code>)<a class="headerlink" href="#recall-scenarios-serverlog" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">#</th>
+<th style="text-align: left;">Scenario / Goal</th>
+<th style="text-align: left;">Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>1</strong></td>
+<td style="text-align: left;">Catch all errors (any case) with line numbers</td>
+<td style="text-align: left;"><code>grep -in 'error' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>2</strong></td>
+<td style="text-align: left;">Read a crash report and the 2 stack-trace lines beneath it</td>
+<td style="text-align: left;"><code>grep -n -A 2 '500 Internal' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>3</strong></td>
+<td style="text-align: left;">Clean up noisy log (hide <code>#</code> comments, blank lines, <code>DEBUG</code>)</td>
+<td style="text-align: left;"><code>grep -vE '^#&#124;^$&#124;DEBUG' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>4</strong></td>
+<td style="text-align: left;">Audit exact user <code>admin</code> without matching <code>administrator</code></td>
+<td style="text-align: left;"><code>grep -nw 'admin' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>5</strong></td>
+<td style="text-align: left;">Trace exact IP <code>192.168.1.10</code> without matching <code>.100</code></td>
+<td style="text-align: left;"><code>grep -Fwn '192.168.1.10' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>6</strong></td>
+<td style="text-align: left;">Search for literal price (<code>$49.99</code>) or CLI flag (<code>--strict-mode</code>)</td>
+<td style="text-align: left;"><code>grep -nF '$49.99' server.log</code> · <code>grep -n -- '--strict-mode' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>7</strong></td>
+<td style="text-align: left;">Match TWO conditions (AND logic: <code>[http]</code> and <code>POST</code>)</td>
+<td style="text-align: left;"><code>grep '\[http\].*POST' server.log</code> <em>(or <code>grep '[http]' server.log &#124; grep 'POST'</code>)</em></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>8</strong></td>
+<td style="text-align: left;">Zoom in on specific time window (<code>08:03</code> through <code>08:05</code>)</td>
+<td style="text-align: left;"><code>grep '^2026-12-13 08:0[3-5]:' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>9</strong></td>
+<td style="text-align: left;">Find all <code>4xx</code>/<code>5xx</code> HTTP failures without <code>product_404</code></td>
+<td style="text-align: left;"><code>grep -Ew '[45][0-9]{2}' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>10</strong></td>
+<td style="text-align: left;">Extract only usernames (<code>user=...</code>) or component tags (<code>[http]</code>, <code>[db]</code>)</td>
+<td style="text-align: left;"><code>grep -oE 'user=[a-z]+' server.log</code> · <code>grep -oE '\[[^]]+\]' server.log</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>11</strong></td>
+<td style="text-align: left;">Count &amp; rank busiest component tags or top IP addresses</td>
+<td style="text-align: left;"><code>grep -oE '[[^]]+]' server.log &#124; sort &#124; uniq -c &#124; sort -nr</code> <br> <code>grep -oE '([0-9]{1,3}.){3}[0-9]{1,3}' server.log &#124; sort &#124; uniq -c &#124; sort -nr</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="pipeline-breakdown-scenario-11">Pipeline Breakdown (Scenario 11)<a class="headerlink" href="#pipeline-breakdown-scenario-11" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>grep -oE ...</code>: Extract <strong>only</strong> the matching token (tag or IPv4), one per line.</li>
+<li><code>sort</code>: Group identical tokens together (<code>uniq -c</code> requires sorted input).</li>
+<li><code>uniq -c</code>: Collapse duplicates and prepend occurrence count.</li>
+<li><code>sort -nr</code>: Sort numerically (<code>-n</code>) in reverse/descending order (<code>-r</code>) so top hitters appear first.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../06_bash_production_functions_strict_cron/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 06. Functions &amp; Cron">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                06. Functions & Cron
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../09_linux_job_control/" class="md-footer__link md-footer__link--next" aria-label="Next: 09. Job Control">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                09. Job Control
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../styles/sidebar-toggle.js"></script>
+      
+    
+  </body>
+</html>

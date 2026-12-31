@@ -1,0 +1,1981 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://aryangithub.github.io/cheatsheets/13_file_and_ldd/">
+      
+      
+        <link rel="prev" href="../08_linux_filesystems_links_open_files/">
+      
+      
+        <link rel="next" href="../10_systemd_services_and_units/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>13. file, ldd & ELF - Linux & Bash Cheat Sheets</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../styles/cheatsheet-screen.css">
+    
+      <link rel="stylesheet" href="../styles/cheatsheet-a4.css">
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#13-file-ldd-elf" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href=".." title="Linux &amp; Bash Cheat Sheets" class="md-header__button md-logo" aria-label="Linux & Bash Cheat Sheets" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Linux & Bash Cheat Sheets
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              13. file, ldd & ELF
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="teal"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href=".." title="Linux &amp; Bash Cheat Sheets" class="md-nav__button md-logo" aria-label="Linux & Bash Cheat Sheets" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Linux & Bash Cheat Sheets
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href=".." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overview
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bash Scripting
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Bash Scripting
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../01_bash_foundations_and_first_script/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    01. Bash Basics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../02_bash_data_quoting_and_input/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    02. Variables & Input
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../03_bash_exit_codes_and_control_flow/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    03. Exit Codes & If/Else
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../04_bash_loops_arrays_and_math/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    04. Loops, Arrays & Math
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../05_bash_pipes_redirection_and_text/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    05. Pipes & Redirection
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../06_bash_production_functions_strict_cron/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    06. Functions & Cron
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Linux CLI & Processes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Linux CLI & Processes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../07_grep_and_regex/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    07. grep & Regex
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../09_linux_job_control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    09. Job Control
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../12_pgrep_and_pkill/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    12. pgrep & pkill
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Storage & Binaries
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Storage & Binaries
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../08_linux_filesystems_links_open_files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    08. Filesystems & Links
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. file, ldd & ELF
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    13. file, ldd & ELF
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference-file-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Reference: file Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-file-file-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: file — File Types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: file — File Types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-file-works-3-checks-in-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How file Works (3 Checks in Order)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#core-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decoding-elf-binary-output-file-binls-4-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decoding ELF Binary Output (file /bin/ls) — 4 Key Terms
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes-traps-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ Notes &amp; Traps (file)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference-ldd-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Reference: ldd Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-ldd-shared-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: ldd — Shared Libraries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: ldd — Shared Libraries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#core-commands_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-ldd-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading ldd Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-rule-never-run-ldd-on-untrusted-binaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ Security Rule: Never Run ldd on Untrusted Binaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-5-binutils-readelf-objdump-nm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 5: Binutils (readelf, objdump, nm)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-so-numbering-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3: .so Numbering &amp; Versioning
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 3: .so Numbering &amp; Versioning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-what-does-the-number-in-libselinuxso1-mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What Does the Number in libselinux.so.1 Mean?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-the-libcso6-paradox-backward-vs-forward-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The libc.so.6 Paradox (Backward vs. Forward Compatibility)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-minor-version-evolution-vs-without-breaking-so6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Minor Version Evolution (@ vs. @@) Without Breaking .so.6
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-is-symbol-versioning-only-for-glibc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Is Symbol Versioning Only for glibc?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-why-not-bump-to-libcso7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Why Not Bump to libc.so.7?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-4-dissecting-ldd-v-binls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 4: Dissecting ldd -v /bin/ls
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 4: Dissecting ldd -v /bin/ls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reading-a-version-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a Version Line
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qa-details-in-ldd-v-binls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q&amp;A: Details in ldd -v /bin/ls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recall-drills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recall Drills
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Systemd & Logs
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Systemd & Logs
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../10_systemd_services_and_units/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    10. systemd & Services
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../11_journalctl_logs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    11. journalctl Logs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference-file-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Reference: file Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-1-file-file-types" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 1: file — File Types
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 1: file — File Types">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-file-works-3-checks-in-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How file Works (3 Checks in Order)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#core-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#decoding-elf-binary-output-file-binls-4-key-terms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decoding ELF Binary Output (file /bin/ls) — 4 Key Terms
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notes-traps-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ Notes &amp; Traps (file)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#quick-reference-ldd-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick Reference: ldd Flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-2-ldd-shared-libraries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 2: ldd — Shared Libraries
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 2: ldd — Shared Libraries">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#core-commands_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Core Commands
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading-ldd-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading ldd Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#security-rule-never-run-ldd-on-untrusted-binaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        ⚠️ Security Rule: Never Run ldd on Untrusted Binaries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-5-binutils-readelf-objdump-nm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 5: Binutils (readelf, objdump, nm)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-3-so-numbering-versioning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 3: .so Numbering &amp; Versioning
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 3: .so Numbering &amp; Versioning">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-what-does-the-number-in-libselinuxso1-mean" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What Does the Number in libselinux.so.1 Mean?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-the-libcso6-paradox-backward-vs-forward-compatibility" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The libc.so.6 Paradox (Backward vs. Forward Compatibility)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-minor-version-evolution-vs-without-breaking-so6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Minor Version Evolution (@ vs. @@) Without Breaking .so.6
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-is-symbol-versioning-only-for-glibc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Is Symbol Versioning Only for glibc?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-why-not-bump-to-libcso7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Why Not Bump to libc.so.7?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#part-4-dissecting-ldd-v-binls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Part 4: Dissecting ldd -v /bin/ls
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Part 4: Dissecting ldd -v /bin/ls">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#reading-a-version-line" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading a Version Line
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#qa-details-in-ldd-v-binls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Q&amp;A: Details in ldd -v /bin/ls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recall-drills" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recall Drills
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href=".." class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Overview
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../08_linux_filesystems_links_open_files/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Storage & Binaries
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="13-file-ldd-elf">13. <code>file</code>, <code>ldd</code> &amp; ELF<a class="headerlink" href="#13-file-ldd-elf" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p><strong>Series:</strong> Linux Binaries &amp; Debugging · <strong>Pages:</strong> 4 (2 Duplex Sheets — P1: <code>file</code> / P2: <code>ldd</code> &amp; Binutils / P3: <code>.so</code> &amp; Symbol Versioning / P4: <code>ldd -v</code>, Tags &amp; Recall)
+<strong>Scope:</strong> File type identification (<code>file</code>), shared library dependencies (<code>ldd</code>), <code>.so</code> ABI numbering &amp; <code>libc.so.6</code> symbol versioning, dissecting <code>ldd -v</code>, and GNU Binutils (<code>readelf</code>, <code>objdump</code>, <code>nm</code>).</p>
+</blockquote>
+<h2 id="quick-reference-file-flags">Quick Reference: <code>file</code> Flags<a class="headerlink" href="#quick-reference-file-flags" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">What It Does</th>
+<th style="text-align: left;">When You Use It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>file &lt;path&gt;</code></td>
+<td style="text-align: left;">Identifies file type (does <strong>not</strong> follow symlinks)</td>
+<td style="text-align: left;">Everyday inspection of unknown files</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file -L &lt;symlink&gt;</code></td>
+<td style="text-align: left;">Follows symlinks and inspects the target</td>
+<td style="text-align: left;">Checking what a symlink points to</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file -b &lt;path&gt;</code></td>
+<td style="text-align: left;">Brief mode (no filename prefix)</td>
+<td style="text-align: left;">Shell scripts and clean <code>grep</code> pipes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file -i &lt;path&gt;</code></td>
+<td style="text-align: left;">Outputs MIME type &amp; charset (<code>text/plain; charset=us-ascii</code>)</td>
+<td style="text-align: left;">Checking encoding or web/API file types</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file -z &lt;archive&gt;</code></td>
+<td style="text-align: left;">Peeks inside compressed files (<code>.gz</code>, <code>.xz</code>, <code>.bz2</code>)</td>
+<td style="text-align: left;">Inspecting archives without extracting</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>file -s /dev/sda1</code></td>
+<td style="text-align: left;">Inspects block/special device files (needs <code>sudo</code>)</td>
+<td style="text-align: left;">Checking partition filesystem types</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-1-file-file-types">Part 1: <code>file</code> — File Types<a class="headerlink" href="#part-1-file-file-types" title="Permanent link">&para;</a></h2>
+<p><code>file</code> inspects a file's <strong>actual contents</strong>—ignoring its filename extension—and tells you what kind of file it really is.</p>
+<h3 id="how-file-works-3-checks-in-order">How <code>file</code> Works (3 Checks in Order)<a class="headerlink" href="#how-file-works-3-checks-in-order" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Filesystem check:</strong> Is it a directory, symbolic link, empty file, or device?</li>
+<li><strong>Magic bytes check:</strong> Reads the first few bytes (signature)—e.g. Linux executables start with <code>\x7fELF</code>, shell scripts start with <code>#!</code> (shebang).</li>
+<li><strong>Text / language check:</strong> If no binary signature is found, checks character encoding (<code>ASCII</code>, <code>UTF-8</code>) and language syntax (shell, Python, JSON, plain text).</li>
+</ol>
+<h3 id="core-commands">Core Commands<a class="headerlink" href="#core-commands" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1"></a><a href="#__codelineno-0-1"><span class="linenos" data-linenos=" 1 "></span></a><span class="c1"># Inspect an ELF binary, another binary, and a text file</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2"></a><a href="#__codelineno-0-2"><span class="linenos" data-linenos=" 2 "></span></a>file<span class="w"> </span>/bin/ls<span class="w"> </span>/usr/bin/env<span class="w"> </span>/etc/passwd
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3"></a><a href="#__codelineno-0-3"><span class="linenos" data-linenos=" 3 "></span></a>
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4"></a><a href="#__codelineno-0-4"><span class="linenos" data-linenos=" 4 "></span></a><span class="c1"># Follow symlinks (-L) to inspect the target instead of the link itself</span>
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5"></a><a href="#__codelineno-0-5"><span class="linenos" data-linenos=" 5 "></span></a>file<span class="w"> </span>/bin<span class="w">                    </span><span class="c1"># /bin: symbolic link to usr/bin</span>
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6"></a><a href="#__codelineno-0-6"><span class="linenos" data-linenos=" 6 "></span></a>file<span class="w"> </span>-L<span class="w"> </span>/bin<span class="w">                 </span><span class="c1"># /bin: directory</span>
+</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7"></a><a href="#__codelineno-0-7"><span class="linenos" data-linenos=" 7 "></span></a>
+</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8"></a><a href="#__codelineno-0-8"><span class="linenos" data-linenos=" 8 "></span></a><span class="c1"># Brief mode (-b) — omit the filename prefix (great for scripts/pipes)</span>
+</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9"></a><a href="#__codelineno-0-9"><span class="linenos" data-linenos=" 9 "></span></a>file<span class="w"> </span>-b<span class="w"> </span>/etc/passwd<span class="w">          </span><span class="c1"># ASCII text</span>
+</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10"></a><a href="#__codelineno-0-10"><span class="linenos" data-linenos="10 "></span></a>file<span class="w"> </span>-bL<span class="w"> </span>passwd_link<span class="w">         </span><span class="c1"># Combine -b and -L</span>
+</span></code></pre></div>
+<h3 id="decoding-elf-binary-output-file-binls-4-key-terms">Decoding ELF Binary Output (<code>file /bin/ls</code>) — 4 Key Terms<a class="headerlink" href="#decoding-elf-binary-output-file-binls-4-key-terms" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>ELF</code>:</strong> Executable and Linkable Format (Linux's native compiled binary format).</li>
+<li><strong><code>64-bit</code> / <code>x86-64</code> (or ARM <code>aarch64</code>):</strong> CPU architecture. Useful for debugging <code>Exec format error</code>.</li>
+<li><strong><code>dynamically linked</code> vs. <code>statically linked</code>:</strong> Dynamically linked binaries rely on shared <code>.so</code> libraries; statically linked binaries bundle everything inside one standalone file.</li>
+<li><strong><code>stripped</code> vs. <code>not stripped</code>:</strong> <code>stripped</code> means debugging symbols were removed to save space.</li>
+</ul>
+<h2 id="notes-traps-file">⚠️ Notes &amp; Traps (<code>file</code>)<a class="headerlink" href="#notes-traps-file" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>/usr/bin/env</code> vs. <code>/usr/bin/ldd</code>:</strong> <code>/usr/bin/env</code> is a compiled <strong>ELF binary</strong>, <em>not</em> a shell script (scripts merely invoke it in <code>#!/usr/bin/env bash</code>). <code>/usr/bin/ldd</code>, on the other hand, <strong>is a shell script</strong>.</li>
+<li><strong>Symlinks &amp; block devices:</strong> Without <code>-L</code>, <code>file</code> reports the symlink itself instead of its target. Block devices (<code>/dev/sda1</code>) need <code>-s</code> plus <code>sudo</code>.</li>
+</ul>
+<div class="page-break" style="page-break-before: always; break-before: page;"></div>
+
+<blockquote>
+<p><strong>13. <code>file</code>, <code>ldd</code> &amp; ELF — Page 2 (Sheet 1 Back)</strong> · <em><code>ldd</code> &amp; Binutils</em></p>
+</blockquote>
+<h2 id="quick-reference-ldd-flags">Quick Reference: <code>ldd</code> Flags<a class="headerlink" href="#quick-reference-ldd-flags" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">What It Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ldd &lt;binary&gt;</code></td>
+<td style="text-align: left;">Lists all resolved shared libraries (direct + transitive)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ldd &lt;path-to-lib.so&gt;</code></td>
+<td style="text-align: left;">Traces what a shared library itself depends on</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ldd -v &lt;binary&gt;</code></td>
+<td style="text-align: left;">Shows per-file dependency tree and required symbol versions (<code>GLIBC_...</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ldd -u &lt;binary&gt;</code></td>
+<td style="text-align: left;">Lists unused direct dependencies (quiet output = clean binary)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ldd -r &lt;binary&gt;</code></td>
+<td style="text-align: left;">Checks for missing functions/data objects (unresolved relocations)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>readelf -d &lt;bin&gt; &#124; grep NEEDED</code></td>
+<td style="text-align: left;">Safely lists only direct dependencies without running anything</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-2-ldd-shared-libraries">Part 2: <code>ldd</code> — Shared Libraries<a class="headerlink" href="#part-2-ldd-shared-libraries" title="Permanent link">&para;</a></h2>
+<p><code>ldd</code> (<em>List Dynamic Dependencies</em>) shows every shared library (<code>.so</code> / shared object) a dynamically linked program or library needs in order to run.</p>
+<h3 id="core-commands_1">Core Commands<a class="headerlink" href="#core-commands_1" title="Permanent link">&para;</a></h3>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1"></a><a href="#__codelineno-1-1"><span class="linenos" data-linenos="1 "></span></a>ldd<span class="w"> </span>/bin/ls<span class="w">                         </span><span class="c1"># 1. Trace all shared libraries for an executable</span>
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2"></a><a href="#__codelineno-1-2"><span class="linenos" data-linenos="2 "></span></a>ldd<span class="w"> </span>/lib64/libselinux.so.1<span class="w">          </span><span class="c1"># 2. Trace dependencies for a .so library directly (transitive)</span>
+</span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3"></a><a href="#__codelineno-1-3"><span class="linenos" data-linenos="3 "></span></a>ldd<span class="w"> </span>-v<span class="w"> </span>/bin/ls<span class="w">                      </span><span class="c1"># 3. Verbose: who pulls in whom + required symbol version tags</span>
+</span><span id="__span-1-4"><a id="__codelineno-1-4" name="__codelineno-1-4"></a><a href="#__codelineno-1-4"><span class="linenos" data-linenos="4 "></span></a>ldd<span class="w"> </span>-u<span class="w"> </span>/bin/ls<span class="w">                      </span><span class="c1"># 4. Check unused direct dependencies (quiet = clean binary)</span>
+</span></code></pre></div>
+<h3 id="reading-ldd-output">Reading <code>ldd</code> Output<a class="headerlink" href="#reading-ldd-output" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1"></a><a href="#__codelineno-2-1"><span class="linenos" data-linenos="1 "></span></a>linux-vdso.so.1 (0x00007f87f28b2000)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2"></a><a href="#__codelineno-2-2"><span class="linenos" data-linenos="2 "></span></a>libselinux.so.1 =&gt; /lib64/libselinux.so.1 (0x00007f87f283b000)
+</span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3"></a><a href="#__codelineno-2-3"><span class="linenos" data-linenos="3 "></span></a>libc.so.6 =&gt; /lib64/libc.so.6 (0x00007f87f2635000)
+</span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4"></a><a href="#__codelineno-2-4"><span class="linenos" data-linenos="4 "></span></a>/lib64/ld-linux-x86-64.so.2 (0x00007f87f28b4000)
+</span></code></pre></div>
+<ul>
+<li><strong>Left side (<code>libc.so.6</code>):</strong> The library name (<code>SONAME</code>) the binary asked for.</li>
+<li><strong>Right side (<code>=&gt; /lib64/libc.so.6</code>):</strong> Resolved file path on disk. (<code>=&gt; not found</code> means a missing library error.)</li>
+<li><strong>Hex address (<code>(0x00007f...)</code>):</strong> Memory load address (randomized each run via <strong>ASLR</strong>).</li>
+<li><strong><code>linux-vdso.so.1</code>:</strong> Virtual library injected directly by the Linux kernel into RAM (not a real file on disk).</li>
+<li><strong><code>/lib64/ld-linux-x86-64.so.2</code>:</strong> The dynamic linker/loader itself, which loads all other <code>.so</code> files before the program starts.</li>
+</ul>
+<h2 id="security-rule-never-run-ldd-on-untrusted-binaries">⚠️ Security Rule: Never Run <code>ldd</code> on Untrusted Binaries<a class="headerlink" href="#security-rule-never-run-ldd-on-untrusted-binaries" title="Permanent link">&para;</a></h2>
+<p><code>ldd</code> invokes the dynamic linker and can <strong>execute arbitrary code</strong> on a maliciously crafted binary. For untrusted files, passively inspect ELF headers instead:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1"></a><a href="#__codelineno-3-1"><span class="linenos" data-linenos="1 "></span></a>readelf<span class="w"> </span>-d<span class="w"> </span>/bin/ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>NEEDED
+</span></code></pre></div>
+<h2 id="part-5-binutils-readelf-objdump-nm">Part 5: Binutils (<code>readelf</code>, <code>objdump</code>, <code>nm</code>)<a class="headerlink" href="#part-5-binutils-readelf-objdump-nm" title="Permanent link">&para;</a></h2>
+<p>These GNU Binutils tools act like X-ray machines for ELF binaries and <code>.so</code> libraries:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Command</th>
+<th style="text-align: left;">Stands For</th>
+<th style="text-align: left;">What It Shows</th>
+<th style="text-align: left;">Why It's Useful</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>readelf -d &lt;bin&gt;</code></td>
+<td style="text-align: left;">Read ELF (<code>-d</code> dynamic)</td>
+<td style="text-align: left;">Direct <code>.so</code> dependencies (<code>NEEDED</code>)</td>
+<td style="text-align: left;">Safe alternative to <code>ldd</code> for untrusted binaries</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>readelf -Ws &lt;lib&gt;</code></td>
+<td style="text-align: left;">Read ELF (<code>-W</code> wide, <code>-s</code> symbols)</td>
+<td style="text-align: left;">Full symbol table inside a library</td>
+<td style="text-align: left;">Seeing <code>@</code> and <code>@@</code> versions side-by-side in <code>libc.so.6</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>objdump -T &lt;bin&gt;</code></td>
+<td style="text-align: left;">Object Dump (<code>-T</code> dynamic symbols)</td>
+<td style="text-align: left;">External functions + version tags</td>
+<td style="text-align: left;">Finding which exact functions require <code>GLIBC_2.38</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>nm -D &lt;bin&gt;</code></td>
+<td style="text-align: left;">Names (<code>-D</code> dynamic symbols)</td>
+<td style="text-align: left;">Clean list of dynamic function names</td>
+<td style="text-align: left;">Shortest way to inspect <code>stat@GLIBC_2.33</code> in <code>/bin/ls</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Why uppercase <code>-T</code> and <code>-D</code>?</strong> System binaries like <code>/bin/ls</code> are <code>stripped</code>, so their regular symbol tables (<code>-t</code>) are empty—only their <strong>dynamic symbol tables</strong> (<code>-T</code> / <code>-D</code>) remain.</li>
+</ul>
+<div class="page-break" style="page-break-before: always; break-before: page;"></div>
+
+<blockquote>
+<p><strong>13. <code>file</code>, <code>ldd</code> &amp; ELF — Page 3 (Sheet 2 Front)</strong> · <em><code>.so</code> &amp; Symbol Versioning</em></p>
+</blockquote>
+<h2 id="part-3-so-numbering-versioning">Part 3: <code>.so</code> Numbering &amp; Versioning<a class="headerlink" href="#part-3-so-numbering-versioning" title="Permanent link">&para;</a></h2>
+<h3 id="1-what-does-the-number-in-libselinuxso1-mean">1. What Does the Number in <code>libselinux.so.1</code> Mean?<a class="headerlink" href="#1-what-does-the-number-in-libselinuxso1-mean" title="Permanent link">&para;</a></h3>
+<p>The <code>1</code> is the library's major <strong>ABI</strong> (<em>Application Binary Interface</em>) compatibility version. Together, <code>libselinux.so.1</code> is the <strong>SONAME</strong> (<em>Shared Object Name</em>).
+* <strong>Same number (<code>1</code>):</strong> Safe drop-in update (backward-compatible).
+* <strong>New number (<code>2</code>):</strong> Breaking change; <code>.so.1</code> and <code>.so.2</code> can coexist on disk.</p>
+<p>Most libraries use a <strong>three-tier symlink pattern</strong>:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Tier</th>
+<th style="text-align: left;">Example</th>
+<th style="text-align: left;">What It Is</th>
+<th style="text-align: left;">Used By</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Real name</strong></td>
+<td style="text-align: left;"><code>libcap.so.2.69</code></td>
+<td style="text-align: left;">Actual compiled ELF file</td>
+<td style="text-align: left;">OS filesystem</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>SONAME</strong></td>
+<td style="text-align: left;"><code>libcap.so.2</code></td>
+<td style="text-align: left;">Symlink → <code>libcap.so.2.69</code></td>
+<td style="text-align: left;">Programs at runtime (<code>ldd</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Linker name</strong></td>
+<td style="text-align: left;"><code>libcap.so</code></td>
+<td style="text-align: left;">Symlink → <code>libcap.so.2</code></td>
+<td style="text-align: left;">Compiler at build time (<code>-lcap</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="2-the-libcso6-paradox-backward-vs-forward-compatibility">2. The <code>libc.so.6</code> Paradox (Backward vs. Forward Compatibility)<a class="headerlink" href="#2-the-libcso6-paradox-backward-vs-forward-compatibility" title="Permanent link">&para;</a></h3>
+<p>Even though <code>libc.so.6</code> has kept the same filename since <strong>1997</strong>, glibc releases new minor versions (<code>2.31</code>, <code>2.34</code>, <code>2.38</code>, <code>2.40</code>...) that add new functions and update existing ones:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Direction</th>
+<th style="text-align: left;">Result</th>
+<th style="text-align: left;">Why?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><strong>Old binary → New server</strong></td>
+<td style="text-align: left;"><strong>Works</strong></td>
+<td style="text-align: left;">Newer <code>libc.so.6</code> keeps all older symbol version tags for backward compatibility.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>New binary → Old server</strong></td>
+<td style="text-align: left;"><strong>Crashes</strong></td>
+<td style="text-align: left;">Older <code>libc.so.6</code> lacks newer tags (<code>version 'GLIBC_2.38' not found</code>).</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>How developers fix glibc mismatches in production:</strong></li>
+<li>Build on the oldest distro you support (e.g., inside an older Docker container).</li>
+<li>Ship inside a container (Docker/Podman) with its own matching libraries.</li>
+<li>Compile statically (e.g., using <code>musl libc</code>).</li>
+<li><strong>Critical Warning:</strong> Never manually overwrite <code>/lib64/libc.so.6</code> on a live server—it can brick the OS.</li>
+</ul>
+<h3 id="3-minor-version-evolution-vs-without-breaking-so6">3. Minor Version Evolution (<code>@</code> vs. <code>@@</code>) Without Breaking <code>.so.6</code><a class="headerlink" href="#3-minor-version-evolution-vs-without-breaking-so6" title="Permanent link">&para;</a></h3>
+<p>When glibc updates an existing function, it does not overwrite the old one—it keeps multiple versions side-by-side inside <code>libc.so.6</code>:
+* <strong><code>@</code> (single at-sign):</strong> Older compatibility version kept alive so old binaries never break (e.g. <code>memcpy@GLIBC_2.2.5</code>).
+* <strong><code>@@</code> (double at-sign):</strong> Current default version automatically bound to newly compiled programs (e.g. <code>memcpy@@GLIBC_2.14</code>).</p>
+<h3 id="4-is-symbol-versioning-only-for-glibc">4. Is Symbol Versioning Only for glibc?<a class="headerlink" href="#4-is-symbol-versioning-only-for-glibc" title="Permanent link">&para;</a></h3>
+<p><strong>No.</strong> It is a standard Linux ELF / GNU linker feature used by many major libraries:
+* <code>libstdc++.so.6</code> (<code>GLIBCXX_3.4.32</code>) · <code>libssl.so.3</code> (<code>OPENSSL_3.0.0</code>) · <code>libsystemd.so.0</code> · <code>libz.so.1</code>
+* <code>libgcc_s.so.1</code> (<code>GCC_3.0</code>) · <code>libselinux.so.1</code> (<code>LIBSELINUX_1.0</code>) · <code>libpcre2-8.so.0</code> (<code>PCRE2_10.47</code>)
+* Unversioned libraries (like <code>libcap.so.2</code> or <code>musl</code>) either bump <code>.so</code> on breaking changes or fail with <code>undefined symbol</code>.</p>
+<h3 id="5-why-not-bump-to-libcso7">5. Why Not Bump to <code>libc.so.7</code>?<a class="headerlink" href="#5-why-not-bump-to-libcso7" title="Permanent link">&para;</a></h3>
+<p>Core libraries avoid major <code>.so</code> bumps to prevent four major problems:
+1. <strong>The Diamond Dependency Problem:</strong> One process cannot safely load both <code>libc.so.6</code> and <code>libc.so.7</code> into the same memory space (conflicting <code>malloc</code>/<code>free</code> and global state would crash the app).
+2. <strong>Ecosystem Recompile Avalanche:</strong> Bumping <code>libc</code> forces tens of thousands of packages, drivers, and extensions across every distro to be rebuilt together.
+3. <strong>Security &amp; RAM Efficiency:</strong> One <code>libc.so.6</code> file means one copy shared in RAM and one codebase to patch for security fixes.
+4. <strong>Longevity of Pre-Compiled Binaries:</strong> Closed-source apps, games, and legacy binaries from 10+ years ago keep running without recompilation.</p>
+<div class="page-break" style="page-break-before: always; break-before: page;"></div>
+
+<blockquote>
+<p><strong>13. <code>file</code>, <code>ldd</code> &amp; ELF — Page 4 (Sheet 2 Back)</strong> · <em><code>ldd -v</code>, Tags &amp; Drills</em></p>
+</blockquote>
+<h2 id="part-4-dissecting-ldd-v-binls">Part 4: Dissecting <code>ldd -v /bin/ls</code><a class="headerlink" href="#part-4-dissecting-ldd-v-binls" title="Permanent link">&para;</a></h2>
+<h3 id="reading-a-version-line">Reading a Version Line<a class="headerlink" href="#reading-a-version-line" title="Permanent link">&para;</a></h3>
+<div class="language-text highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1"></a><a href="#__codelineno-4-1"><span class="linenos" data-linenos="1 "></span></a>libc.so.6       (GLIBC_2.33)              =&gt;   /lib64/libc.so.6
+</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2"></a><a href="#__codelineno-4-2"><span class="linenos" data-linenos="2 "></span></a>   │                  │                              │
+</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3"></a><a href="#__codelineno-4-3"><span class="linenos" data-linenos="3 "></span></a>Library name    Required symbol version        Actual file on disk
+</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4"></a><a href="#__codelineno-4-4"><span class="linenos" data-linenos="4 "></span></a>requested       tag inside that library        providing that tag
+</span></code></pre></div>
+<ul>
+<li><strong>Why <code>ALL_CAPS</code>?</strong> Standard Linux convention (<code>LIBRARY_VERSION</code>) so version tags stand out from lowercase C function names.</li>
+<li><strong>Find the minimum glibc required by a binary:</strong></li>
+</ul>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1"></a><a href="#__codelineno-5-1"><span class="linenos" data-linenos="1 "></span></a>ldd<span class="w"> </span>-v<span class="w"> </span>/bin/ls<span class="w"> </span><span class="p">|</span><span class="w"> </span>grep<span class="w"> </span>-oE<span class="w"> </span><span class="s1">'GLIBC_[0-9.]+'</span><span class="w"> </span><span class="p">|</span><span class="w"> </span>sort<span class="w"> </span>-Vu<span class="w"> </span><span class="p">|</span><span class="w"> </span>tail<span class="w"> </span>-n<span class="w"> </span><span class="m">1</span>
+</span></code></pre></div>
+<h2 id="qa-details-in-ldd-v-binls">Q&amp;A: Details in <code>ldd -v /bin/ls</code><a class="headerlink" href="#qa-details-in-ldd-v-binls" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Why was <code>libcap.so.2</code> missing under <code>/bin/ls</code>?</strong> <code>libcap.so.2</code> does not use symbol versioning, so it has no version tags to list under <code>Version information:</code> (it still shows up in <code>readelf -d /bin/ls | grep NEEDED</code>).</li>
+<li><strong>Why did <code>libpcre2-8.so.0</code> and <code>libgcc_s.so.1</code> appear?</strong> <code>/bin/ls</code> doesn't call them directly—<code>libselinux.so.1</code> pulls them in (<code>PCRE2</code> handles SELinux path regexes).</li>
+<li><strong>What are the non-numeric safety guard tags?</strong></li>
+<li><strong><code>GLIBC_ABI_DT_RELR</code></strong> — Binary uses compressed relocation tables (<code>DT_RELR</code>); prevents older loaders from crashing unpredictably.</li>
+<li><strong><code>GLIBC_ABI_GNU2_TLS</code></strong> — Requires a loader supporting newer thread-local storage.</li>
+<li><strong><code>GLIBC_PRIVATE</code></strong> — Internal symbols strictly between <code>libc.so.6</code> and <code>ld-linux-x86-64.so.2</code> so both always match the exact same glibc build.</li>
+<li><strong>Do programmers specify versions manually?</strong> <strong>No.</strong></li>
+<li>You write normal code (<code>printf(...)</code>). At build time, the linker stamps the <code>@@</code> default version into the ELF binary; at runtime, the dynamic loader reads those stamps automatically.</li>
+<li><em>(Rare manual overrides: <code>__asm__(".symver ...")</code> at compile time, <code>dlvsym()</code> at runtime.)</em></li>
+<li><strong>Why track per-function tags instead of linking to "latest glibc"?</strong></li>
+<li><strong>Protects today's binary from future changes:</strong> Stamping <code>stat@GLIBC_2.33</code> freezes that exact implementation so a future <code>stat@@GLIBC_2.46</code> won't break your existing binary.</li>
+<li><strong>Exact string matching, not math:</strong> The dynamic loader has no concept of <code>&gt;=</code>; it checks that every required tag string exists in the <code>.so</code> file and matches <code>(function, tag)</code> pairs directly.</li>
+<li><strong>Avoids artificially locking out older systems:</strong> Each tag represents a function's last-changed version. If a program only uses basic functions unchanged since <code>2002</code> (<code>GLIBC_2.2.5</code>), it doesn't unnecessarily demand <code>GLIBC_2.40</code> and can run on older servers.</li>
+</ul>
+<h2 id="recall-drills">Recall Drills<a class="headerlink" href="#recall-drills" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th style="text-align: center;">#</th>
+<th style="text-align: left;">Drill Prompt</th>
+<th style="text-align: left;">Exact Answer / Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;"><strong>1</strong></td>
+<td style="text-align: left;">Inspect symlink target type without printing filename prefix.</td>
+<td style="text-align: left;"><code>file -bL &lt;symlink&gt;</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>2</strong></td>
+<td style="text-align: left;">Safely list direct <code>.so</code> dependencies of an untrusted binary.</td>
+<td style="text-align: left;"><code>readelf -d &lt;bin&gt; &#124; grep NEEDED</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>3</strong></td>
+<td style="text-align: left;">Find the minimum glibc version tag required by <code>/bin/ls</code>.</td>
+<td style="text-align: left;"><code>ldd -v /bin/ls &#124; grep -oE 'GLIBC_[0-9.]+' &#124; sort -Vu &#124; tail -n 1</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>4</strong></td>
+<td style="text-align: left;">View <code>@</code> and <code>@@</code> symbol versions side-by-side inside <code>libc.so.6</code>.</td>
+<td style="text-align: left;"><code>readelf -Ws /lib64/libc.so.6</code></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>5</strong></td>
+<td style="text-align: left;">Find which exact functions require <code>GLIBC_2.38</code> in a stripped binary.</td>
+<td style="text-align: left;"><code>objdump -T &lt;bin&gt;</code> <em>(or shortest list: <code>nm -D &lt;bin&gt;</code>)</em></td>
+</tr>
+<tr>
+<td style="text-align: center;"><strong>6</strong></td>
+<td style="text-align: left;">Explain why <code>file</code> needs <code>-L</code> for <code>/bin</code> and why <code>objdump</code>/<code>nm</code> need uppercase <code>-T</code>/<code>-D</code>.</td>
+<td style="text-align: left;"><code>-L</code> follows symlinks to target; stripped binaries lack <code>-t</code> tables so only dynamic <code>-T</code>/<code>-D</code> tables remain.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../08_linux_filesystems_links_open_files/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 08. Filesystems &amp; Links">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                08. Filesystems & Links
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../10_systemd_services_and_units/" class="md-footer__link md-footer__link--next" aria-label="Next: 10. systemd &amp; Services">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                10. systemd & Services
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.instant", "navigation.tracking", "navigation.sections", "navigation.path", "navigation.top", "navigation.footer", "toc.follow", "search.suggest", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../styles/sidebar-toggle.js"></script>
+      
+    
+  </body>
+</html>
