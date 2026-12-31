@@ -236,8 +236,8 @@
     border-bottom: 1px solid var(--cs-panel-border);
   }
 
-  /* Base TOC link styling & hover pill */
-  .md-sidebar--secondary .md-nav__list {
+  /* Base TOC link styling & hover pill (override Material's [dir=ltr] padding-left: .6rem) */
+  [dir="ltr"] .md-sidebar--secondary .md-nav--secondary .md-nav__list {
     padding-left: 0;
   }
 
@@ -257,7 +257,7 @@
 
   /* Top-level H2 sections: bold, darker, extra space above each group */
   .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item {
-    margin-top: 0.3rem;
+    margin-top: 0.32rem;
   }
 
   .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item:first-child {
@@ -270,9 +270,15 @@
     color: var(--md-default-fg-color);
   }
 
+  /* Keep already-passed H2 headings clearly bolder/darker than H3 subsections */
+  .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item > .md-nav__link--passed {
+    color: var(--md-default-fg-color);
+    opacity: 0.78;
+  }
+
   /* Nested H3 subsections: smaller, lighter, vertical tree guide line */
-  .md-sidebar--secondary [data-md-component="toc"] .md-nav .md-nav__list {
-    margin: 0.15rem 0 0.2rem 0.5rem;
+  [dir="ltr"] .md-sidebar--secondary [data-md-component="toc"] .md-nav .md-nav__list {
+    margin: 0.15rem 0 0.25rem 0.55rem;
     padding-left: 0.45rem;
     border-left: 1.5px solid var(--cs-panel-border);
   }
@@ -291,8 +297,13 @@
   .md-sidebar--secondary [data-md-component="toc"] .md-nav .md-nav__link--active {
     color: var(--md-accent-fg-color);
     font-weight: 700;
+    opacity: 1;
     background-color: var(--cs-toc-active-bg);
     border-left-color: var(--md-accent-fg-color);
+  }
+
+  .md-sidebar--secondary .md-nav__item .md-nav__link--active code {
+    color: var(--md-accent-fg-color);
   }
 
   /* Bottom quick-action buttons: ↑ Top and Print */
