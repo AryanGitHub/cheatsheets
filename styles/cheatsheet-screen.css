@@ -198,6 +198,33 @@
     content: "JSON";
   }
 
+  /* Line numbers on all language-labeled code blocks except plain text / unlabeled output */
+  .md-content .md-typeset .language-text.highlight [data-linenos]::before,
+  .md-content .md-typeset div.highlight:not([class*="language-"]) [data-linenos]::before {
+    display: none;
+  }
+
+  /* Consecutive (zebra) line shading + hover line highlight (powered by line_spans: __span) */
+  .md-content .md-typeset .highlight code > span[id^="__span-"] {
+    display: block;
+    padding: 0 1.1764705882em;
+    margin: 0 -1.1764705882em;
+  }
+
+  .md-content .md-typeset .highlight code > span[id^="__span-"]:nth-of-type(even) {
+    background-color: var(--cs-code-zebra);
+  }
+
+  .md-content .md-typeset .highlight code > span[id^="__span-"]:hover {
+    background-color: var(--cs-code-hover);
+    box-shadow: 2.5px 0 0 0 var(--md-accent-fg-color) inset;
+  }
+
+  /* Keep Copy button output clean (mirrors Material's .hll rule) */
+  .md-content .md-typeset .highlight code[data-md-copying] > span[id^="__span-"] {
+    display: contents;
+  }
+
   /* Table scroll hint hidden on desktop */
   .table-scroll-hint {
     display: none;
@@ -283,6 +310,8 @@
     --cs-panel-border: #dbe2ea;
     --cs-toc-hover: rgba(15, 23, 42, 0.06);
     --cs-toc-active-bg: rgba(0, 150, 136, 0.12);
+    --cs-code-zebra: rgba(15, 23, 42, 0.035);
+    --cs-code-hover: rgba(0, 150, 136, 0.11);
   }
 
   [data-md-color-scheme="slate"] {
@@ -296,6 +325,8 @@
     --cs-panel-border: #343b49;
     --cs-toc-hover: rgba(255, 255, 255, 0.07);
     --cs-toc-active-bg: rgba(77, 182, 172, 0.16);
+    --cs-code-zebra: rgba(255, 255, 255, 0.04);
+    --cs-code-hover: rgba(77, 182, 172, 0.15);
   }
 
   /* Crisper sidebar group titles, TOC heading & active links */
