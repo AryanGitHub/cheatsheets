@@ -1,5 +1,8 @@
 site_name: Linux & Bash Revision Cheat Sheets
-docs_dir: cheat-sheets
+docs_dir: .
+site_dir: ../site
+exclude_docs: |
+  mkdocs.yml
 theme:
   name: material
   features:
