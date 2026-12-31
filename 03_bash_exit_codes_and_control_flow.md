@@ -1,9 +1,9 @@
-# 03. Bash Exit Codes & Control Flow (`if/else`) — Quick Revision Cheat Sheet
+# 03. Exit Codes & If/Else
 
 > **Series:** Bash Scripting · **Module:** 3 of 6 · **Pages:** 2 (Front: Quick Reference / Back: Patterns, Q&A & Challenges)
 > **Scope:** Exit codes (`$?`), `if/elif/else` conditionals with `[[ ]]`, test operators (files, strings, numbers), `&&` / `||` one-line shortcuts, and POSIX `[ ]` differences.
 
-## ⚡ Quick Reference Card
+## Quick Reference
 
 | Syntax / Concept | Purpose | Notes |
 | :--- | :--- | :--- |
@@ -23,7 +23,7 @@
 | | `-gt` / `-lt` | Greater than / Less than | `[[ "$age" -gt 18 ]]` |
 | | `-ge` / `-le` | Greater or equal / Less or equal | `[[ "$score" -ge 50 ]]` |
 
-## 🧠 Core Concepts & Rules
+## Core Concepts
 
 ### 1. Checking Exit Codes & `if / elif / else`
 Every Linux command returns an exit code in `$?`. `if` runs a command or `[[ ... ]]` test and enters the `then` branch when its exit code is **`0`**:
@@ -50,19 +50,22 @@ mkdir -p logs && cd logs                       # cd runs only if mkdir succeeded
 cat config.txt || echo "Config file not found!" # Fallback runs only if cat failed
 ```
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
-* **Missing spaces inside `[[ ]]`:** `if [[ -z "$target"]]; then` throws `syntax error near ';'` because Bash glues `"$target"` and `]]` together. Always put spaces after `[[` and before `]]`.
+* **Missing spaces inside `[[ ]]`:**
+  * Wrong: `if [[ -z "$target"]]; then` → `syntax error near ';'` (`"$target"` and `]]` get glued together).
+  * Right: `if [[ -z "$target" ]]; then` (space after `[[` and before `]]`).
 * **Bash `[[ ]]` vs. POSIX `[ ]` / `test`:**
-  * Older `[ ]` / `test` crashes with `"too many arguments"` on unquoted variables with spaces (e.g. `name="John Doe"`) and needs separate pairs to combine conditions: `[ "$a" -gt 1 ] && [ "$b" -lt 5 ]`.
-  * Modern `[[ ]]` handles spaces/empty variables safely and combines conditions inside one pair: `[[ $a -gt 1 && $b -lt 5 ]]`.
-  * **Rule of thumb:** `#!/usr/bin/env bash` → always **`[[ ]]`**. Minimal POSIX `#!/bin/sh` (e.g., Alpine Linux) → **`[ ]`** or **`test`**, and `"$quote"` every variable.
+  * Legacy `[ ]` / `test` crashes with `"too many arguments"` on unquoted spaces (e.g. `name="John Doe"`).
+  * Combining conditions needs separate pairs in `[ ]`: `[ "$a" -gt 1 ] && [ "$b" -lt 5 ]`.
+  * Modern `[[ ]]` handles spaces and empty variables safely in one pair: `[[ $a -gt 1 && $b -lt 5 ]]`.
+  * **Rule of thumb:** `#!/usr/bin/env bash` → **`[[ ]]`**. Minimal POSIX `#!/bin/sh` (e.g., Alpine Linux) → **`[ ]`** or **`test`**, and `"$quote"` every variable.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **03. Bash Exit Codes & Control Flow (`if/else`) — Page 2 (Back)** · *Patterns, Q&A & Practice Challenges*
+> **03. Exit Codes & If/Else — Page 2 (Back)** · *Patterns, Q&A & Challenges*
 
-## 🛠️ Practical Workflows & Sandbox Setup
+## Workflows & Setup
 
 ### Sandbox & Exit Code Check
 ```bash
@@ -82,14 +85,23 @@ fi                                              echo "Empty"
                                             fi
 ```
 
-## 💡 Deep-Dive Q&A
+## Q&A
 
-* **What is `[[ -z "$target" ]];` actually executing?** `[[ ... ]]` is a built-in **Bash keyword** (extended test) that evaluates the condition and returns exit code `0` (true) or `1` (false) for `if` to read. `-z` means **zero length** (empty `""`). Double-quoting `"$target"` remains a good safety habit even though `[[ ]]` is forgiving.
-* **Why is `[[ ]]` safer than `[ ]` or `test`?** Legacy `test` / `[` breaks on unquoted spaces or empty variables (`"too many arguments"`) and forces separate brackets for `&&`. `[[ ]]` handles them cleanly in one construct.
-* **Can regular Linux commands go in `if` without brackets?** Yes (`if grep -q "ERROR" app.log; then`), because `if` inspects *any* command's exit code (`0` = true).
-* **What are `then` and `fi`?** Bash **keywords** (not standalone commands) acting like `{ ... }` in JS, C, or Java: `then` = `{` (start block), `fi` = `}` (`if` spelled backwards).
+* **What is `[[ -z "$target" ]];` actually executing?**
+  * `[[ ... ]]` is a built-in **Bash keyword** (extended test) that returns exit code `0` (true) or `1` (false) for `if` to read.
+  * `-z` means **zero length** (empty string `""`).
+  * Double-quoting `"$target"` is still a good safety habit, even though `[[ ]]` is forgiving.
+* **Why is `[[ ]]` safer than `[ ]` or `test`?**
+  * Legacy `test` / `[` breaks on unquoted spaces or empty variables (`"too many arguments"`) and forces separate brackets for `&&`.
+  * `[[ ]]` handles them cleanly in one construct.
+* **Can regular Linux commands go in `if` without brackets?**
+  * Yes (e.g., `if grep -q "ERROR" app.log; then`), because `if` checks *any* command's exit code (`0` = true).
+* **What are `then` and `fi`?**
+  * Bash **keywords** (not standalone commands) acting like `{ ... }` in JS, C, or Java:
+    * `then` = `{` (start block)
+    * `fi` = `}` (`if` spelled backwards)
 
-## 🎯 Active Recall Drill & Hands-On Exercises
+## Recall & Exercises
 
 ### Core Exercise: `safe_mkdir.sh`
 1. Take a folder name as `$1`.

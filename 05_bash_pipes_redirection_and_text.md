@@ -1,9 +1,9 @@
-# 05. Bash Pipes, Redirection & Text Processing — Quick Revision Cheat Sheet
+# 05. Pipes & Redirection
 
 > **Series:** Bash Scripting · **Module:** 5 of 6 · **Pages:** 2 (Front: Quick Reference / Back: Templates, Q&A & Exercise)
 > **Scope:** Output/input redirection (`>`, `>>`, `2>`, `&>`, `2>&1`, `/dev/null`, `<`, `<<`, `<<<`), `tee`, pipes (`|`), `grep`, copy-paste `cut`/`awk`/`sed` templates, and heredoc execution order.
 
-## ⚡ Quick Reference Card
+## Quick Reference
 
 ### Output & Input Redirection Operators
 | Operator | What It Does | Example |
@@ -19,9 +19,10 @@
 | <code>cmd1 &#124; cmd2</code> | Pipe `stdout` of `cmd1` as `stdin` of `cmd2` | <code>grep "ERROR" server.log &#124; wc -l</code> |
 | <code>cmd &#124; tee file</code> | Print to screen **AND** save to file (`tee -a` to append) | <code>./my_script.sh &#124; tee report.log</code> · <code>&#124; tee -a report.log</code> |
 
-## 🧠 Core Concepts & Rules
+## Core Concepts
 
 ### 1. Filtering with Pipes & `grep`
+
 ```bash
 cat server.log | wc -l          # Count total lines in server.log
 grep "ERROR" server.log | wc -l # Find ERROR lines, then count them
@@ -32,21 +33,29 @@ grep -n "ERROR" server.log      # Show line numbers (-n)
 
 ### 2. Three Simple Templates (`cut`, `awk`, `sed`)
 No need to memorize complex syntax—keep these 3 copy-paste templates handy:
-1. **`cut` (symbol-delimited column):** `echo "apple,banana,mango" | cut -d ',' -f 2` → `banana` (`-d` = divider, `-f` = field/column).
-2. **`awk` (space-delimited columns):** `echo "hello big world" | awk '{print $1, $3}'` → `hello world` (`$1`, `$2`, `$3` = words).
-3. **`sed` (find & replace):** `echo "I have a cat" | sed 's/cat/dog/g'` → `I have a dog` (`s/old/new/g`; add `-i` as `sed -i ... file` only to edit in-place).
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+1. **`cut` (symbol-delimited column):** `-d` = divider, `-f` = field/column.
+   * `echo "apple,banana,mango" | cut -d ',' -f 2` → `banana`
+2. **`awk` (space-delimited columns):** `$1`, `$2`, `$3` = words.
+   * `echo "hello big world" | awk '{print $1, $3}'` → `hello world`
+3. **`sed` (find & replace):** `s/old/new/g` (add `-i` as `sed -i ... file` only to edit in-place).
+   * `echo "I have a cat" | sed 's/cat/dog/g'` → `I have a dog`
 
-* **`<< 'EOF'` vs. `<< EOF`:** Single quotes around `'EOF'` keep everything literal (zero `$var` or `$(cmd)` expansion). Unquoted `<< EOF` *will* expand variables inside the heredoc.
-* **Redirections run BEFORE the command ("BODMAS rule"):** Bash always wires all input/output plumbing left-to-right *before* launching `cat`. Since `<< 'EOF'` sets `stdin` and `> notes.txt` sets `stdout`, their order makes no difference:
-  `cat << 'EOF' > notes.txt` ≡ `cat > notes.txt << 'EOF'` ≡ `> notes.txt cat << 'EOF'`.
+## ⚠️ Common Mistakes
+
+* **`<< 'EOF'` vs. `<< EOF`:**
+  * Single quotes (`'EOF'`) keep everything literal (zero `$var` or `$(cmd)` expansion).
+  * Unquoted `<< EOF` **will** expand variables inside the heredoc.
+* **Redirections run BEFORE the command ("BODMAS rule"):**
+  * Bash wires all input/output plumbing left-to-right *before* launching `cat`.
+  * Because `<< 'EOF'` sets `stdin` and `> notes.txt` sets `stdout`, order doesn't matter:
+    * `cat << 'EOF' > notes.txt` ≡ `cat > notes.txt << 'EOF'` ≡ `> notes.txt cat << 'EOF'`
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **05. Bash Pipes, Redirection & Text Processing — Page 2 (Back)** · *Sandbox, Q&A & Hands-On Practice*
+> **05. Pipes & Redirection — Page 2 (Back)** · *Sandbox, Q&A & Practice*
 
-## 🛠️ Practical Workflows & Sandbox Setup
+## Workflows & Setup
 
 ### Sandbox & Sample `server.log`
 ```bash
@@ -62,7 +71,7 @@ cat << 'EOF' > server.log
 EOF
 ```
 
-## 💡 Deep-Dive Q&A
+## Q&A
 
 ### What is `cat << 'EOF' > server.log`?
 * It is a **Here Document (heredoc)**—a clean way to write multi-line text into a file without opening `nano` or `vim`:
@@ -71,10 +80,14 @@ EOF
   * **`> server.log`:** Saves `cat`'s output into `server.log`.
 
 ### What is the "BODMAS rule" (order of execution) for `cat << 'EOF' > notes.txt`?
-1. **Wire up redirections (left to right):** `<< 'EOF'` connects your multi-line block to `stdin`; `> notes.txt` creates/opens `notes.txt` and connects it to `stdout`.
-2. **Run the command (`cat`):** Only *after* both streams are connected does `cat` run, reading from input and writing to output. That is why all three orderings (`cat << 'EOF' > notes.txt`, `cat > notes.txt << 'EOF'`, `> notes.txt cat << 'EOF'`) are identical.
+1. **Wire up redirections (left to right):**
+   * `<< 'EOF'` connects your multi-line block to `stdin`.
+   * `> notes.txt` creates/opens `notes.txt` and connects it to `stdout`.
+2. **Run the command (`cat`):**
+   * Runs only *after* both streams are connected, reading from input and writing to output.
+   * All three orderings (`cat << 'EOF' > notes.txt`, `cat > notes.txt << 'EOF'`, `> notes.txt cat << 'EOF'`) are identical.
 
-## 🎯 Active Recall Drill & Hands-On Exercise
+## Recall & Exercise
 
 ### Hands-On Task: `log_report.sh`
 Using `server.log` inside `~/bash_sandbox/module5`, create `log_report.sh` that:

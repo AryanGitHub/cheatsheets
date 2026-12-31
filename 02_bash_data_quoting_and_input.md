@@ -1,9 +1,9 @@
-# 02. Bash Data, Quoting & User Input — Quick Revision Cheat Sheet
+# 02. Variables, Quoting & Input
 
 > **Series:** Bash Scripting · **Module:** 2 of 6 · **Pages:** 2 (Front: Quick Reference / Back: Workflows, Q&A & Exercise)
 > **Scope:** Storing data in variables, the golden rules of quoting, command-line positional arguments (`$0`–`$@`), and interactive input with `read`.
 
-## ⚡ Quick Reference Card
+## Quick Reference
 
 | Syntax / Command | Purpose | Key Detail |
 | :--- | :--- | :--- |
@@ -18,9 +18,10 @@
 | `read -sp "Pin: " pin; echo ""` | Hidden interactive input | `-s` hides keystrokes (passwords/PINs); `echo ""` forces a new line |
 | `unset var` | Remove variable from memory | Security habit: clear sensitive values after use |
 
-## 🧠 Core Concepts & Rules
+## Core Concepts
 
 ### 1. Variables & The Golden Rule of Quoting
+
 ```bash
 #!/usr/bin/env bash
 name="Alex"
@@ -47,18 +48,22 @@ echo "All arguments: $@"
 * **`-p`**: Displays prompt inline before reading input.
 * **`-s`**: Silent mode—stops the terminal from displaying keystrokes while typing.
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
-* **Spaces around `=` (`var = "value"`):** Fails because Bash interprets `var` as a command name and `=` as an argument. Always write `var="value"`.
-* **Unquoted variables (`mkdir -p $folder_name`):** Without `""`, `"My Project Notes"` splits into three separate folders (`My`, `Project`, `Notes`). Always wrap variables in `"$var"`.
-* **Adjacent text without braces (`$name_backup`):** Bash looks for a variable named `name_backup` instead of `name`. Use `${name}_backup`.
-* **Merged output after `read -sp`:** `-s` also hides the **Enter** newline, leaving the cursor stuck right after the prompt (e.g., `Enter input 2:hii`). Always follow `read -sp` with `echo ""`.
+* **Spaces around `=` (`var = "value"`):** Fails because Bash treats `var` as a command and `=` as an argument.
+  * Fix: `var="value"` (no spaces).
+* **Unquoted variables (`mkdir -p $folder_name`):** `"My Project Notes"` splits into 3 folders (`My`, `Project`, `Notes`).
+  * Fix: always quote as `"$folder_name"`.
+* **Adjacent text without braces (`$name_backup`):** Bash looks for a variable named `name_backup` instead of `name`.
+  * Fix: `${name}_backup`.
+* **Merged output after `read -sp`:** `-s` also hides the **Enter** newline, leaving the cursor stuck after the prompt (e.g., `Enter input 2:hii`).
+  * Fix: add `echo ""` right after `read -sp`.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **02. Bash Data, Quoting & User Input — Page 2 (Back)** · *Workflows, Q&A & Hands-On Practice*
+> **02. Variables, Quoting & Input — Page 2 (Back)** · *Workflows, Q&A & Practice*
 
-## 🛠️ Practical Workflows & Sandbox Setup
+## Workflows & Setup
 
 ### Sandbox & Example Scripts
 ```bash
@@ -83,7 +88,7 @@ touch "$filename"
 echo "Created $filename successfully."
 ```
 
-## 💡 Deep-Dive Q&A
+## Q&A
 
 ### Can you `echo` a hidden variable captured by `read -sp`?
 * **Yes.** `read -s` only stops the terminal from echoing keystrokes *while you are typing*. Once you press Enter, the value is stored as normal plain text in the variable, so `echo "$pin"` will print it.
@@ -93,7 +98,7 @@ echo "Created $filename successfully."
 * Because silent mode (`-s`) suppresses echoing the **Enter** key (newline) as well as your characters, leaving the cursor stranded right after the prompt (e.g., `Enter input 2:hii`).
 * **Fix:** Always place an empty `echo ""` immediately after `read -sp` to move the cursor to a fresh line before printing anything else.
 
-## 🎯 Active Recall Drill & Hands-On Exercise
+## Recall & Exercise
 
 ### Hands-On Task: `quick_backup.sh`
 Inside `~/bash_sandbox/module2`, create `quick_backup.sh` that:

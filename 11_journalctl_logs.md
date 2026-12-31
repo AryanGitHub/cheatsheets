@@ -1,9 +1,9 @@
-# 11. `journalctl` System Logs — Quick Revision Cheat Sheet
+# 11. `journalctl` Logs
 
 > **Series:** Linux Administration · **Source:** *journalctl Basics: How to Easily Check Your Linux Logs* (Learn Linux TV)
 > **Pages:** 2 (Front: Quick Reference, Concepts, Pager & Time Filters / Back: Troubleshooting, UID, Vacuum & Workflows)
 
-## ⚡ Quick Reference Card (`journalctl`)
+## Quick Reference
 
 | Action | Command | Notes |
 | :--- | :--- | :--- |
@@ -22,24 +22,32 @@
 | **Shrink logs by size** | `sudo journalctl --vacuum-size=500M` | Deletes oldest archived logs until total size is under 500 MB |
 | **Shrink logs by age** | `sudo journalctl --vacuum-time=7d` | Deletes archived logs older than 7 days |
 
-## 🧠 Core Concepts & Navigation
+## Core Concepts & Pager Keys
 
-* **What is `journalctl`?** CLI utility querying logs managed by **systemd's logging daemon (`systemd-journald`)**. Instead of scattered plain-text files in `/var/log/` (`/var/log/syslog`, `/var/log/auth.log`, `/var/log/messages`), `journald` collects kernel, boot, and service logs in one centralized, indexed binary journal.
-* **Pager (`less`) Navigation Keys:** `Space` / `Page Down` (page down), `b` / `Page Up` (page up), `G` (Shift+g: bottom/newest), `g` (top/oldest), `/keyword` (search forward; `n` next, `N` previous), `q` (quit).
-* **Disable Pager:** Add `--no-pager` (`journalctl -n 20 --no-pager`) to print directly to terminal or pipe to `grep`.
-* **Stacking Flags & Time Rules:** Combine freely (`sudo journalctl -u nginx -e`). Relative times: `"today"`, `"yesterday"`, `"10 minutes ago"`, `"2 hours ago"`. Exact format: `YYYY-MM-DD HH:MM:SS` (omitted time assumes `00:00:00`; omitted date assumes today).
+* **What is `journalctl`?** CLI tool for logs managed by **`systemd-journald`**.
+  * Replaces scattered files in `/var/log/` (`/var/log/syslog`, `/var/log/auth.log`, `/var/log/messages`) with one centralized, indexed binary journal (kernel, boot, and service logs).
+* **Pager (`less`) Keys:**
+  * `Space` / `Page Down` (down) · `b` / `Page Up` (up) · `G` (`Shift+g`, bottom/newest) · `g` (top/oldest)
+  * `/keyword` (search forward; `n` next, `N` previous) · `q` (quit)
+* **Disable Pager:** Add `--no-pager` (`journalctl -n 20 --no-pager`) to print straight to terminal or pipe to `grep`.
+* **Stacking Flags:** Combine freely (e.g. `sudo journalctl -u nginx -e`).
+* **Time Rules:**
+  * Relative: `"today"`, `"yesterday"`, `"10 minutes ago"`, `"2 hours ago"`
+  * Exact: `YYYY-MM-DD HH:MM:SS` (omitted time → `00:00:00`; omitted date → today)
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
-* **Missing system logs without `sudo`:** Normal users only see logs they are permitted to view unless in the `systemd-journal` or `adm` group—always prefix with `sudo` when troubleshooting system services.
-* **Service unit name variations:** Ubuntu/Debian uses `ssh`, while RHEL/Fedora/Arch uses `sshd`.
-* **Vacuuming only removes *archived* files:** `--vacuum-*` never deletes the currently active journal file. For permanent automatic caps, set `SystemMaxUse=500M` in `/etc/systemd/journald.conf` and restart `systemd-journald`.
+* **Missing system logs without `sudo`:**
+  * Normal users only see permitted logs unless in `systemd-journal` or `adm`. Always use `sudo` for system services.
+* **Service unit name variations:** Ubuntu/Debian uses `ssh`; RHEL/Fedora/Arch uses `sshd`.
+* **Vacuuming only removes *archived* files:** `--vacuum-*` never deletes the active journal file.
+  * Permanent cap: set `SystemMaxUse=500M` in `/etc/systemd/journald.conf`, then restart `systemd-journald`.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **11. `journalctl` System Logs — Page 2 (Back)** · *Troubleshooting Workflows, User Filtering & Disk Vacuuming*
+> **11. `journalctl` Logs — Page 2 (Back)** · *Workflows, User Logs & Disk Cleanup*
 
-## 🛠️ Practical Workflows
+## Workflows
 
 ### 1. Inspecting & Following Services
 ```bash
@@ -75,7 +83,7 @@ sudo journalctl --vacuum-files=5               # 4. Keep only 5 archived journal
 ```
 *(Permanent automatic limits: configure `SystemMaxUse=` e.g. `SystemMaxUse=500M` in `/etc/systemd/journald.conf` and restart `systemd-journald`.)*
 
-## 🎯 Active Revision Checklists (Recall from Memory)
+## Revision Checklist
 
 * **Incident window triage:** `sudo journalctl -u <unit> --since "1 hour ago" --until "now" -p err`
 * **Live daemon debugging:** `sudo journalctl -u <unit> -f` (quit with `Ctrl+C`; pipe output with `--no-pager`)

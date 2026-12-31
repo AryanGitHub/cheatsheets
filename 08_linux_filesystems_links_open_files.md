@@ -1,9 +1,9 @@
-# 08. Linux Filesystems, Links & Open Files — Quick Revision Cheat Sheet
+# 08. Filesystems, Links & `lsof`
 
 > **Series:** Linux System & Storage · **Pages:** 2 (Front: Weak Spots & Complete Command Reference / Back: Blank-Slate Recall Drill & Habits)
 > **Scope:** Block devices & mounts (`lsblk`, `findmnt`, `mount`, `umount`), hard vs. soft links & inode forensics (`ln`, `ls`, `stat`, `readlink`, `find`), disk usage (`du`, `sort`), and open/ghost files (`lsof`).
 
-## ⚡ Quick-Focus Weak Spots (Review These First ★)
+## Weak Spots (Review First ★)
 
 | Topic | Exact Command | Common Slip to Avoid | Memory Hook |
 | :--- | :--- | :--- | :--- |
@@ -12,7 +12,7 @@
 | **`du` depth limit** | `du -h -d 1 /var 2>/dev/null` | — | `-d` for **d**epth (or `--max-depth=1`) |
 | **Ghost (unlinked) files** | `sudo lsof +L1` | — | **L**ink count less than **1** (zero links left) |
 
-## 🧠 Complete Command Reference & When to Use Them
+## Command Reference
 
 ### A. Block Devices & Mounts (`lsblk`, `findmnt`, `mount`, `umount`)
 | Command | When to Use It | Key Details & Safety Notes |
@@ -41,9 +41,9 @@
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **08. Linux Filesystems, Links & Open Files — Page 2 (Back)** · *Disk Usage, Open Files, Recall Drill & Habits*
+> **08. Filesystems, Links & `lsof` — Page 2 (Back)** · *Disk Usage, Open Files & Recall Drill*
 
-## 🧠 Command Reference (cont.) — Disk Usage & Open Files (`du`, `sort`, `lsof`)
+## Command Reference (cont.) — Disk Usage & Open Files
 
 | Command | When to Use It | Key Details & Safety Notes |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@
 | `lsof -u "$USER"` | List all open files belonging to currently logged-in user | Always keep double quotes around `"$USER"`. |
 | `lsof -c bash` | List open files belonging to processes matching command name | `-c` = **c**ommand name. |
 
-## 🎯 Daily Blank-Slate Recall Drill (Active Recall — 10–15 Minutes/Day)
+## Daily Recall Drill (10–15 Min/Day)
 
 Test yourself without looking at Page 1. Type answers from memory in a terminal or scratchpad first, then verify every flag and argument:
 
@@ -69,7 +69,7 @@ Test yourself without looking at Page 1. Type answers from memory in a terminal 
 | **Q7** | **Busy Mount Troubleshooting:** `umount /mnt/lab` fails with `target is busy`. Find every process holding an open file anywhere under `/mnt/lab`. | `sudo lsof +D /mnt/lab` |
 | **Q8** | **Ghost Files & User Files:** (1) Find unlinked (deleted) open files still consuming disk space. (2) List all open files belonging to your current logged-in user. | `sudo lsof +L1` <br> `lsof -u "$USER"` |
 
-## 💡 How to Build Real Terminal Confidence
+## Building Terminal Confidence
 
 1. **Memorize the tool, look up the flag:** Real fluency isn't memorizing every flag—it is knowing *which tool* solves the problem and comfortably running `<command> --help` or `man <command>` to grab the exact flag in seconds.
 2. **Recall before re-reading:** Test yourself on the Daily Blank-Slate Recall Drill on **Day 1, Day 3, and Day 7**. Struggling for 10 seconds to recall a flag before checking builds far stronger memory than passive table reading.

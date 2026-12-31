@@ -1,9 +1,9 @@
-# 04. Bash Loops, Arrays & Integer Math — Quick Revision Cheat Sheet
+# 04. Loops, Arrays & Math
 
 > **Series:** Bash Scripting · **Module:** 4 of 6 · **Pages:** 2 (Front: Quick Reference / Back: Patterns, Q&A & Exercise)
 > **Scope:** `for` and `while` loops, file globbing (`*.txt`), `break`/`continue`, indexed arrays, line-by-line file reading (`IFS= read -r`), and integer math inside `(( ))` vs. `$(( ))`.
 
-## ⚡ Quick Reference Card
+## Quick Reference
 
 | Syntax / Concept | Purpose | Notes |
 | :--- | :--- | :--- |
@@ -18,9 +18,10 @@
 | `((count++))` / `$((a + b))` | Run math in place / Return result | Integer-only arithmetic (`$((5 / 2))` → `2`) |
 | `while IFS= read -r line; do ... done < file` | Safely read a file line by line | `IFS=` preserves leading/trailing spaces; `-r` keeps raw `\` |
 
-## 🧠 Core Concepts & Rules
+## Core Concepts
 
 ### 1. `for` Loops (Lists, Ranges & File Globbing)
+
 ```bash
 for fruit in apple banana mango; do echo "I like $fruit"; done
 for i in {1..5}; do echo "Step number: $i"; done
@@ -33,6 +34,7 @@ done
 ```
 
 ### 2. `while` Loops (Counters & File Reading)
+
 ```bash
 count=1
 while [[ $count -le 3 ]]; do
@@ -48,21 +50,24 @@ done < servers.txt
 ```
 
 ### 3. Arrays & Integer Math (`(( ))` vs `$(( ))`)
-* **Arrays:** `fruits=("apple" "banana" "mango" "green grape")` → `${fruits[0]}` (`apple`), `${fruits[3]}` (`green grape`), `${#fruits[@]}` (`4`), append with `fruits+=("orange")`, iterate safely with `for fruit in "${fruits[@]}"`.
-* **Math modes:** `(( ... ))` updates variables in place with no stdout (`((count++))`, `((count += 5))`). `$(( ... ))` evaluates math and returns the answer (`sum=$((a + b))`, `echo $((10 * 3))`).
+* **Arrays:** `fruits=("apple" "banana" "mango" "green grape")`
+  * Access/count: `${fruits[0]}` (`apple`), `${fruits[3]}` (`green grape`), `${#fruits[@]}` (`4`)
+  * Modify/loop: append with `fruits+=("orange")`, iterate safely with `for fruit in "${fruits[@]}"`
+* **Math modes:** **`(( ... ))`** updates in place, no stdout (`((count++))`, `((count += 5))`). **`$(( ... ))`** returns the result (`sum=$((a + b))`, `echo $((10 * 3))`).
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
-* **Empty glob quirk:** When zero `.txt` files exist, Bash does **not** return an empty list—it leaves the literal string `"*.txt"` in `$file` and runs the loop once (which would run `cp "*.txt" "backup_*.txt"` and error)! Always guard with `[[ -e "$file" ]] || continue`.
-* **Math without `(( ))`:** Bash treats values as plain strings by default: `a=2; b=3; sum=$a+$b` prints literal `2+3` (NOT `5`).
-* **Integer division only:** Bash math truncates decimals (`$((5 / 2))` evaluates to `2`, not `2.5`).
-* **Array pitfalls:** Separate items with **spaces, NOT commas**, and always iterate with `"${fruits[@]}"` (`@` + double quotes) so `"green grape"` isn't split into two words.
+* **Empty glob quirk:** If zero `.txt` files exist, Bash leaves literal `"*.txt"` in `$file` and runs once (`cp "*.txt" "backup_*.txt"` → error). Always guard with `[[ -e "$file" ]] || continue`.
+* **Math without `(( ))`:** Bash treats values as plain strings by default.
+  * `a=2; b=3; sum=$a+$b` prints literal `2+3` (NOT `5`).
+* **Integer division only:** Bash truncates decimals (`$((5 / 2))` → `2`, not `2.5`).
+* **Array pitfalls:** Use **spaces, NOT commas**, and always iterate with `"${fruits[@]}"` (`@` + double quotes) so `"green grape"` stays one item.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **04. Bash Loops, Arrays & Integer Math — Page 2 (Back)** · *Workflows, Q&A & Hands-On Practice*
+> **04. Loops, Arrays & Math — Page 2 (Back)** · *Workflows, Q&A & Practice*
 
-## 🛠️ Practical Workflows & Sandbox Setup
+## Workflows & Setup
 
 ### Sandbox & Dummy Files
 ```bash
@@ -84,13 +89,19 @@ for fruit in "${fruits[@]}"; do
 done
 ```
 
-## 💡 Deep-Dive Q&A
+## Q&A
 
-* **Can we store a list in a variable? (Arrays):** Yes—use `(...)` with spaces (not commas). Index from `0` (`${fruits[0]}`), count with `${#fruits[@]}`, append with `+=("item")`, and loop safely with `"${fruits[@]}"`.
-* **Why is there no `if` in `[[ -e "$file" ]] || continue`?** Two mechanisms combine: (1) the `cmd1 || cmd2` shortcut runs `cmd2` (`continue`) only when `cmd1` (`[[ -e "$file" ]]`) fails (equivalent to `if [[ ! -e "$file" ]]; then continue; fi`), and (2) it guards against Bash's empty-glob quirk where `"*.txt"` stays literal when no file matches.
-* **Why put math inside `(( ))`?** Because Bash defaults to string mode (`sum=$a+$b` gives `2+3`). `(( ... ))` runs integer arithmetic in place silently, while `$(( ... ))` returns the computed value so you can store (`sum=$((a + b))`) or print it.
+* **Can we store a list in a variable? (Arrays)**
+  * Yes—use `(...)` with spaces (not commas).
+  * Index from `0` (`${fruits[0]}`), count with `${#fruits[@]}`, append with `+=("item")`, and loop safely with `"${fruits[@]}"`.
+* **Why is there no `if` in `[[ -e "$file" ]] || continue`?**
+  * `cmd1 || cmd2` runs `cmd2` (`continue`) only when `cmd1` (`[[ -e "$file" ]]`) fails—same as `if [[ ! -e "$file" ]]; then continue; fi`.
+  * It guards against Bash's empty-glob quirk where `"*.txt"` stays literal when no file matches.
+* **Why put math inside `(( ))`?**
+  * Bash defaults to string mode (`sum=$a+$b` gives `2+3`).
+  * `(( ... ))` runs integer arithmetic in place silently; `$(( ... ))` returns the computed value so you can store (`sum=$((a + b))`) or print it.
 
-## 🎯 Active Recall Drill & Hands-On Exercise
+## Recall & Exercise
 
 ### Hands-On Task: `organize.sh`
 Inside `~/bash_sandbox/module4`, create `organize.sh` that:

@@ -1,9 +1,9 @@
-# 01. Bash Foundations & Your First Script — Quick Revision Cheat Sheet
+# 01. Bash Basics & First Script
 
 > **Series:** Bash Scripting · **Module:** 1 of 6 · **Pages:** 2 (Front: Quick Reference / Back: Practice & Drills)
 > **Scope:** Setting up a safe practice sandbox, writing your first Bash script, shebangs, comments, command substitution, permissions, and execution.
 
-## ⚡ Quick Reference Card
+## Quick Reference
 
 | Command / Syntax | Purpose | Key Detail |
 | :--- | :--- | :--- |
@@ -17,7 +17,7 @@
 | `chmod +x script.sh` | Grant execute (`x`) permission | New text files are non-executable until granted once (`+` adds `x`) |
 | `./script.sh` | Run an executable script in current folder | `./` tells Bash to look in the current directory |
 
-## 🧠 Core Concepts & Rules
+## Core Concepts
 
 ### 1. Safe Practice Sandbox
 Always practice file-manipulation scripts in an isolated folder so mistakes cannot affect important system or personal files:
@@ -51,17 +51,19 @@ chmod +x hello.sh
 * **`echo`:** Prints messages or evaluated command results to standard output.
 * **Command Substitution (`$(command)`):** Executes the inner command first and splices its output inline—one of the most common Bash patterns.
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
 * **Shebang position matters:** `#!/usr/bin/env bash` **must** be on **Line 1** (no blank lines or comments above it).
-* **Permission denied on first run:** Newly created `.sh` files lack execute (`x`) permission by default; run `chmod +x file.sh` once before executing.
-* **Command not found when running `hello.sh`:** Bash does not search the current directory automatically for security—always prefix with **`./`** (`./hello.sh`).
+* **Permission denied on first run:** New `.sh` files are not executable by default.
+  * Run `chmod +x file.sh` once before executing.
+* **Command not found when running `hello.sh`:** For security, Bash does not search the current directory automatically.
+  * Always prefix with **`./`** (`./hello.sh`).
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **01. Bash Foundations & Your First Script — Page 2 (Back)** · *Workflows, Q&A & Hands-On Practice*
+> **01. Bash Basics & First Script — Page 2 (Back)** · *Workflows, Q&A & Practice*
 
-## 🛠️ Practical Workflows & Setup
+## Setup & Workflow
 
 ### Complete First-Run Checklist
 1. **Create & enter sandbox:** `mkdir -p ~/bash_sandbox/module1 && cd ~/bash_sandbox/module1`
@@ -70,13 +72,13 @@ chmod +x hello.sh
 4. **Make executable (once):** `chmod +x hello.sh`
 5. **Execute from current directory:** `./hello.sh`
 
-## 💡 Deep-Dive Key Points
+## Key Points
 
 * **Why `#!/usr/bin/env bash` instead of a fixed path?** Different Linux distributions and macOS can place `bash` in different paths; `env` looks up `bash` on the system `PATH`, keeping scripts portable.
 * **Why `mkdir -p` for sandboxes?** Unlike plain `mkdir`, `-p` creates any missing parent folders (`~/bash_sandbox` and `module1`) in one step and stays silent (no error) if the folder already exists.
 * **How `$(...)` nests inside strings:** Inside double quotes (`"Today is: $(date)"`), Bash runs `date` first, then prints the resulting timestamp inline.
 
-## 🎯 Active Recall Drill & Hands-On Exercise
+## Recall & Exercise
 
 ### Hands-On Task: `sysinfo.sh`
 Inside `~/bash_sandbox/module1`, create an executable script called `sysinfo.sh` that prints:
@@ -87,6 +89,7 @@ Inside `~/bash_sandbox/module1`, create an executable script called `sysinfo.sh`
 Make it executable and run it.
 
 ### Reference Solution
+
 ```bash
 #!/usr/bin/env bash
 

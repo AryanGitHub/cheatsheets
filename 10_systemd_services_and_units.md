@@ -1,9 +1,11 @@
-# 10. Systemd Services, Unit Files & Process Tracing — Quick Revision Cheat Sheet
+# 10. `systemd` & Services
 
 > **Series:** Linux Administration · **Source:** *Systemd Explained: How to Manage Linux Services Easily* (Learn Linux TV)
 > **Pages:** 3 (Page 1: `systemctl` Commands & Priorities / Page 2: Unit Anatomy, Overrides & Custom Units / Page 3: Search, Tracing & Checklists)
 
-## ⚡ Quick Reference Card — Everyday `systemctl` (`.service` suffix optional)
+## Quick Reference: `systemctl`
+
+*The `.service` suffix is optional (e.g. `apache2` = `apache2.service`).*
 
 | Action | Command | Notes |
 | :--- | :--- | :--- |
@@ -20,13 +22,20 @@
 | **View active unit file** | `systemctl cat <unit>` | Displays active unit file plus all drop-in overrides |
 | **Reload systemd** | `sudo systemctl daemon-reload` | Forces systemd to re-read modified or new unit files on disk |
 
-## 🧠 Core Concepts & Everyday Workflow
+## Core Concepts
 
-* **Init System (PID 1):** First kernel-started user process; initializes OS, manages daemons, tracks state. **Systemd** is standard across Ubuntu, Debian, RHEL, Fedora, Arch (replacing SysVinit).
-* **Units & Common Types:** Managed resources defined by unit files: `.service` (daemons like `apache2.service`, `sshd.service`), `.socket` (network/IPC activation), `.timer` (scheduled tasks, alt to `cron`), `.mount` (mount points), `.target` (boot sync groups like runlevels, e.g. `multi-user.target`, `graphical.target`).
-* **Reading `status`:** `Loaded:` (file path + `enabled`/`disabled`), `Active:` (`active (running)`, `inactive (dead)`, `failed`), `Main PID:`, `Logs:` (last few `journald` lines).
-* **`.service` suffix is optional:** `systemctl status apache2` is identical to `systemctl status apache2.service`.
-* **`start` vs. `enable` & `reload` vs. `restart`:** `start`/`stop` = runtime now; `enable`/`disable` = next boot (combine with `--now`, e.g. `sudo systemctl enable --now apache2`). `restart` causes downtime; `reload` signals in-place config reload (**zero downtime**).
+* **Init System (PID 1):** First kernel-started user process; initializes OS, manages daemons, tracks state.
+  * **Systemd** is standard across Ubuntu, Debian, RHEL, Fedora, Arch (replacing SysVinit).
+* **Common Unit Types:**
+  * `.service` — daemons (e.g. `apache2.service`, `sshd.service`) · `.socket` — network/IPC activation
+  * `.timer` — scheduled tasks (alt to `cron`) · `.mount` — mount points
+  * `.target` — boot sync groups like runlevels (e.g. `multi-user.target`, `graphical.target`)
+* **Reading `status`:**
+  * `Loaded:` file path + `enabled`/`disabled` · `Active:` `active (running)`, `inactive (dead)`, `failed`
+  * `Main PID:` process ID · `Logs:` last few `journald` lines
+* **`.service` suffix is optional:** `systemctl status apache2` ≡ `systemctl status apache2.service`.
+* **`start` vs. `enable`:** `start`/`stop` = runtime now · `enable`/`disable` = next boot (combine with `--now`, e.g. `sudo systemctl enable --now apache2`).
+* **`reload` vs. `restart`:** `restart` causes brief downtime · `reload` re-reads config in place (**zero downtime**).
 
 ### Unit File Locations & Priority (Higher Overrides Lower)
 | Priority | Directory | Purpose |
@@ -37,9 +46,9 @@
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **10. Systemd Services, Unit Files & Process Tracing — Page 2** · *Unit Anatomy, Overrides, `daemon-reload` & Custom Units*
+> **10. `systemd` & Services — Page 2** · *Unit Files, Overrides & Custom Units*
 
-## 🧠 Anatomy of a `.service` Unit File (`apache2.service`)
+## `.service` Unit File Anatomy (`apache2.service`)
 
 ```ini
 [Unit]
@@ -59,11 +68,17 @@ Restart=on-abort
 [Install]
 WantedBy=multi-user.target
 ```
-* **`[Unit]` (Metadata & Dependencies):** `Description=` (shown in `status`), `After=` (boot order—wait until listed units start), `Requires=` / `Wants=` (hard vs. soft dependencies).
-* **`[Service]` (Execution):** `Type=` (`simple` foreground, `forking` self-daemonizing, `oneshot` run-and-exit), `ExecStart=` / `ExecStop=` / `ExecReload=`, `Restart=` (`on-failure`, `on-abort`, `always`, `no`), `PrivateTmp=true` (isolated `/tmp`).
-* **`[Install]` (Boot Integration):** `WantedBy=` (target like `multi-user.target` pulling service in on `systemctl enable`).
+* **`[Unit]` (Metadata & Dependencies):**
+  * `Description=` — label shown in `status` · `After=` — boot order (wait until listed units start)
+  * `Requires=` / `Wants=` — hard vs. soft dependencies
+* **`[Service]` (Execution):**
+  * `Type=` — `simple` (foreground), `forking` (self-daemonizing), `oneshot` (run-and-exit)
+  * `ExecStart=` / `ExecStop=` / `ExecReload=` — start, stop, and reload commands
+  * `Restart=` — `on-failure`, `on-abort`, `always`, `no` · `PrivateTmp=true` — isolated `/tmp`
+* **`[Install]` (Boot Integration):**
+  * `WantedBy=` — target (e.g. `multi-user.target`) pulling service in on `systemctl enable`
 
-## 🛠️ Safely Editing, Overriding & Creating Custom Units
+## Editing & Creating Units
 
 ### Method A: Drop-in Override (Recommended) — `sudo systemctl edit apache2`
 Creates `/etc/systemd/system/apache2.service.d/override.conf`. Only specify changed directives so you still receive upstream package updates. To replace `ExecStart`, clear it first with an empty line:
@@ -93,17 +108,19 @@ Restart=on-failure
 WantedBy=multi-user.target
 ```
 
-## ⚠️ Gotchas, Traps & `daemon-reload`
+## ⚠️ Common Mistakes & `daemon-reload`
 
 * **Golden Rule:** Never edit default unit files in `/lib/systemd/system/` directly—package updates overwrite them.
-* **Why `sudo systemctl daemon-reload` matters:** Systemd caches unit files in memory. Run `daemon-reload` whenever you manually create, edit, or delete a unit file outside `systemctl edit` (which runs it automatically).
-* **`daemon-reload` does NOT restart running services:** You must still run `sudo systemctl restart <unit>` for an active service to apply updated unit settings.
+* **Why `sudo systemctl daemon-reload` matters:** Systemd caches unit files in memory.
+  * Run it whenever you manually create, edit, or delete a unit file outside `systemctl edit` (which runs it automatically).
+* **`daemon-reload` does NOT restart running services:**
+  * Run `sudo systemctl restart <unit>` so an active service picks up updated unit settings.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **10. Systemd Services, Unit Files & Process Tracing — Page 3** · *`systemctl` Search, Process Tracing & Checklists*
+> **10. `systemd` & Services — Page 3** · *Search, Process Tracing & Checklists*
 
-## ⚡ Quick Reference — `systemctl` Search & Listing Units
+## Search & List Units
 
 | Goal | Command |
 | :--- | :--- |
@@ -113,7 +130,7 @@ WantedBy=multi-user.target
 | **Search running services by keyword** *(grep)* | <code>systemctl list-units --type=service --state=running &#124; grep -i nginx</code> |
 | **Check failed units** | `systemctl list-units --failed` |
 
-## 🛠️ Finding Which Service/Unit Belongs to a Specific App
+## Find Which Unit Owns an App
 
 ### Method A: Trace by Process ID (Most Reliable — App Currently Running)
 1. Find the app's PID: `pgrep -a <app_name>`
@@ -136,7 +153,7 @@ systemctl cat <service_name>
 ```
 Prints exact file path(s) and full active contents (including any drop-in overrides).
 
-## 🎯 Active Revision Checklists
+## Checklists
 
 ### Custom Unit Activation Checklist
 1. Save the file to `/etc/systemd/system/my-app.service`.

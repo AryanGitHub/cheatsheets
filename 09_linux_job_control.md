@@ -1,9 +1,9 @@
-# 09. Linux Job Control — Quick Revision Cheat Sheet
+# 09. Job Control
 
 > **Series:** Linux Shell & Process Control · **Pages:** 2 (Front: States, Job ID vs. PID, Commands & Gotchas / Back: Workflows, Q&A & 2-Minute Drill)
 > **Scope:** Managing Bash terminal jobs—foreground, background, stopped/suspended states, Job IDs (`%n`) vs. kernel PIDs, signals, `nohup`, `disown`, and `tmux`.
 
-## ⚡ Quick Reference Card — Essential Commands & Shortcuts
+## Quick Reference
 
 | Action | Command / Shortcut | Signal Sent | What It Does |
 | :--- | :--- | :--- | :--- |
@@ -16,7 +16,7 @@
 | Bring to foreground | `fg` or `fg %<n>` | `SIGCONT` | Moves a background or stopped job to the foreground |
 | Stop a background job | `kill %<n>` | `SIGTERM` | Cleanly terminates job `<n>` from the background |
 
-## 🧠 Core Concepts & Rules
+## Core Concepts
 
 ### 1. The 3 States of a Job
 | State | What It Means | Keyboard / Prompt | How Many at Once? |
@@ -36,19 +36,26 @@ Running `sleep 300 &` prints two numbers—because once backgrounded, `Ctrl+C` c
 * **Job ID (`[1]`, used as `%1`):** Exists *only* inside your current terminal session (`fg %1`, `bg %1`, `kill %1`).
 * **PID (`48215`):** System-wide kernel ID. Works from *any* terminal (`kill 48215`, `ps`, `pgrep`, `pkill`). In scripts, **`$!`** stores the PID of the most recent background job.
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
-1. **`Ctrl+C` vs. `Ctrl+Z`:** `Ctrl+C` **kills** the process; `Ctrl+Z` only **pauses** it in memory until you resume (`fg`/`bg`) or kill it.
-2. **Backgrounding a running foreground job without pausing?** **Impossible directly.** While a job owns foreground, Bash isn't listening—press **`Ctrl+Z`** then **`bg`**. Zero-interruption alternative: new terminal tab, or **`tmux`** (`Ctrl+b c` new window, `Ctrl+b d` detach).
-3. **Background jobs still print to screen:** `&` frees your keyboard, not `stdout`/`stderr`. Redirect output: `./my_script.sh > app.log 2>&1 &`.
-4. **Interactive background jobs auto-pause:** If a background job reads keyboard input (like `vim` or password prompt), the OS freezes it (`Stopped (tty input)`). Bring forward with `fg`.
-5. **Closing terminal kills background jobs (`SIGHUP`):** Jobs started with `&` die on close or SSH disconnect. Survive disconnect with **`nohup`** (`nohup ./backup.sh > backup.log 2>&1 &`), **`disown %1`**, or **`tmux`**.
+1. **`Ctrl+C` vs. `Ctrl+Z`:**
+   * `Ctrl+C` **kills** the process.
+   * `Ctrl+Z` only **pauses** it in memory until you resume (`fg`/`bg`) or kill it.
+2. **Backgrounding a running foreground job without pausing?** **Impossible directly.**
+   * While a job owns foreground, Bash isn't listening—press **`Ctrl+Z`** then **`bg`**.
+   * Zero-interruption alternative: new terminal tab, or **`tmux`** (`Ctrl+b c` new window, `Ctrl+b d` detach).
+3. **Background jobs still print to screen:** `&` frees your keyboard, not `stdout`/`stderr`.
+   * Redirect output: `./my_script.sh > app.log 2>&1 &`.
+4. **Interactive background jobs auto-pause:** Reading keyboard input (e.g. `vim` or password prompt) freezes it as `Stopped (tty input)`.
+   * Bring forward with `fg`.
+5. **Closing terminal kills background jobs (`SIGHUP`):** Jobs started with `&` die on close or SSH disconnect.
+   * Survive disconnect with **`nohup`** (`nohup ./backup.sh > backup.log 2>&1 &`), **`disown %1`**, or **`tmux`**.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **09. Linux Job Control — Page 2 (Back)** · *Practical Workflows, Q&A & 2-Minute Daily Drill*
+> **09. Job Control — Page 2 (Back)** · *Workflows, Q&A & Daily Drill*
 
-## 🛠️ Practical Workflows
+## Workflows
 
 ### Keeping Background Jobs Clean & Persistent
 ```bash
@@ -63,12 +70,16 @@ disown %1
 ```
 * **Using `tmux` for serious long-running work:** Open new window (`Ctrl+b c`), detach safely (`Ctrl+b d`).
 
-## 💡 Deep-Dive Q&A
+## Q&A
 
-* **Why does Bash print `[1] 48215` when starting a background job?** Once a job runs in the background, `Ctrl+C` can no longer reach it, so Bash immediately provides both its local shell Job ID (`%1`) and its kernel-wide PID (`48215`). *(In shell scripts, `$!` holds the last background PID.)*
-* **Can you move a foreground job to the background without pausing it?** **No.** While a job holds the foreground, Bash cannot read new commands. You must briefly pause it with `Ctrl+Z` (`SIGTSTP`) and resume it in the background with `bg` (`SIGCONT`), or avoid interruption entirely using another terminal tab or `tmux`.
+* **Why does Bash print `[1] 48215` when starting a background job?**
+  * Once a job runs in the background, `Ctrl+C` can no longer reach it.
+  * Bash gives you both handles right away: local shell Job ID (`%1`) and kernel-wide PID (`48215`). *(In scripts, `$!` holds the last background PID.)*
+* **Can you move a foreground job to the background without pausing it?**
+  * **No.** While a job holds the foreground, Bash cannot read new commands.
+  * Press `Ctrl+Z` (`SIGTSTP`), then `bg` (`SIGCONT`)—or use another terminal tab or `tmux` for zero interruption.
 
-## 🎯 Active Recall Drill — Quick 2-Minute Daily Drill
+## 2-Minute Daily Drill
 
 Run these 6 steps from memory to keep your muscle memory sharp:
 

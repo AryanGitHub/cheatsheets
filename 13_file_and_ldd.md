@@ -1,9 +1,9 @@
-# 13. `file`, `ldd` & ELF Binary Inspection — Quick Revision Cheat Sheet
+# 13. `file`, `ldd` & ELF
 
 > **Series:** Linux Binaries & Debugging · **Pages:** 4 (2 Duplex Sheets — P1: `file` / P2: `ldd` & Binutils / P3: `.so` & Symbol Versioning / P4: `ldd -v`, Tags & Recall)
 > **Scope:** File type identification (`file`), shared library dependencies (`ldd`), `.so` ABI numbering & `libc.so.6` symbol versioning, dissecting `ldd -v`, and GNU Binutils (`readelf`, `objdump`, `nm`).
 
-## ⚡ Quick Reference Card — `file` Flags Cheat Sheet
+## Quick Reference: `file` Flags
 
 | Command | What It Does | When You Use It |
 | :--- | :--- | :--- |
@@ -14,7 +14,7 @@
 | `file -z <archive>` | Peeks inside compressed files (`.gz`, `.xz`, `.bz2`) | Inspecting archives without extracting |
 | `file -s /dev/sda1` | Inspects block/special device files (needs `sudo`) | Checking partition filesystem types |
 
-## 🧠 Part 1: `file` — File Type Identification
+## Part 1: `file` — File Types
 
 `file` inspects a file's **actual contents**—ignoring its filename extension—and tells you what kind of file it really is.
 
@@ -44,16 +44,16 @@ file -bL passwd_link         # Combine -b and -L
 * **`dynamically linked` vs. `statically linked`:** Dynamically linked binaries rely on shared `.so` libraries; statically linked binaries bundle everything inside one standalone file.
 * **`stripped` vs. `not stripped`:** `stripped` means debugging symbols were removed to save space.
 
-## ⚠️ Key Note & Common Traps (`file`)
+## ⚠️ Notes & Traps (`file`)
 
 * **`/usr/bin/env` vs. `/usr/bin/ldd`:** `/usr/bin/env` is a compiled **ELF binary**, *not* a shell script (scripts merely invoke it in `#!/usr/bin/env bash`). `/usr/bin/ldd`, on the other hand, **is a shell script**.
 * **Symlinks & block devices:** Without `-L`, `file` reports the symlink itself instead of its target. Block devices (`/dev/sda1`) need `-s` plus `sudo`.
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **13. `file`, `ldd` & ELF Binary Inspection — Page 2 (Sheet 1 Back)** · *`ldd` Dependencies & GNU Binutils*
+> **13. `file`, `ldd` & ELF — Page 2 (Sheet 1 Back)** · *`ldd` & Binutils*
 
-## ⚡ Quick Reference Card — `ldd` Flags Cheat Sheet
+## Quick Reference: `ldd` Flags
 
 | Command | What It Does |
 | :--- | :--- |
@@ -64,7 +64,7 @@ file -bL passwd_link         # Combine -b and -L
 | `ldd -r <binary>` | Checks for missing functions/data objects (unresolved relocations) |
 | <code>readelf -d &lt;bin&gt; &#124; grep NEEDED</code> | Safely lists only direct dependencies without running anything |
 
-## 🧠 Part 2: `ldd` — Shared Library Dependencies
+## Part 2: `ldd` — Shared Libraries
 
 `ldd` (*List Dynamic Dependencies*) shows every shared library (`.so` / shared object) a dynamically linked program or library needs in order to run.
 
@@ -100,7 +100,7 @@ libc.so.6 => /lib64/libc.so.6 (0x00007f87f2635000)
 readelf -d /bin/ls | grep NEEDED
 ```
 
-## 🛠️ Part 5: Bonus Binary Inspection Tools (`readelf`, `objdump`, `nm`)
+## Part 5: Binutils (`readelf`, `objdump`, `nm`)
 
 These GNU Binutils tools act like X-ray machines for ELF binaries and `.so` libraries:
 
@@ -115,9 +115,9 @@ These GNU Binutils tools act like X-ray machines for ELF binaries and `.so` libr
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **13. `file`, `ldd` & ELF Binary Inspection — Page 3 (Sheet 2 Front)** · *`.so` Numbering, `libc.so.6` & Symbol Versioning*
+> **13. `file`, `ldd` & ELF — Page 3 (Sheet 2 Front)** · *`.so` & Symbol Versioning*
 
-## 🧠 Part 3: Deep Dive — `.so` Numbering & Symbol Versioning
+## Part 3: `.so` Numbering & Versioning
 
 ### 1. What Does the Number in `libselinux.so.1` Mean?
 The `1` is the library's major **ABI** (*Application Binary Interface*) compatibility version. Together, `libselinux.so.1` is the **SONAME** (*Shared Object Name*).
@@ -153,10 +153,11 @@ When glibc updates an existing function, it does not overwrite the old one—it 
 
 ### 4. Is Symbol Versioning Only for glibc?
 **No.** It is a standard Linux ELF / GNU linker feature used by many major libraries:
-* `libstdc++.so.6` (`GLIBCXX_3.4.32`), `libssl.so.3` (`OPENSSL_3.0.0`), `libsystemd.so.0`, `libz.so.1`, `libgcc_s.so.1` (`GCC_3.0`), `libselinux.so.1` (`LIBSELINUX_1.0`), `libpcre2-8.so.0` (`PCRE2_10.47`).
-* Libraries **without** symbol versioning (like `libcap.so.2` or `musl`) either bump their `.so` number on breaking changes or fail with `undefined symbol`.
+* `libstdc++.so.6` (`GLIBCXX_3.4.32`) · `libssl.so.3` (`OPENSSL_3.0.0`) · `libsystemd.so.0` · `libz.so.1`
+* `libgcc_s.so.1` (`GCC_3.0`) · `libselinux.so.1` (`LIBSELINUX_1.0`) · `libpcre2-8.so.0` (`PCRE2_10.47`)
+* Unversioned libraries (like `libcap.so.2` or `musl`) either bump `.so` on breaking changes or fail with `undefined symbol`.
 
-## 💡 5. Why Not Just Bump to `libc.so.7`?
+### 5. Why Not Bump to `libc.so.7`?
 
 Core libraries avoid major `.so` bumps to prevent four major problems:
 1. **The Diamond Dependency Problem:** One process cannot safely load both `libc.so.6` and `libc.so.7` into the same memory space (conflicting `malloc`/`free` and global state would crash the app).
@@ -166,9 +167,9 @@ Core libraries avoid major `.so` bumps to prevent four major problems:
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **13. `file`, `ldd` & ELF Binary Inspection — Page 4 (Sheet 2 Back)** · *Dissecting `ldd -v`, Symbol Tags & Recall Drills*
+> **13. `file`, `ldd` & ELF — Page 4 (Sheet 2 Back)** · *`ldd -v`, Tags & Drills*
 
-## 🧠 Part 4: Dissecting `ldd -v /bin/ls` & Symbol Tags
+## Part 4: Dissecting `ldd -v /bin/ls`
 
 ### Reading a Version Line
 
@@ -186,7 +187,7 @@ requested       tag inside that library        providing that tag
 ldd -v /bin/ls | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 1
 ```
 
-## 💡 Deep-Dive Q&A — Interesting Details in `ldd -v /bin/ls`
+## Q&A: Details in `ldd -v /bin/ls`
 
 * **Why was `libcap.so.2` missing under `/bin/ls`?** `libcap.so.2` does not use symbol versioning, so it has no version tags to list under `Version information:` (it still shows up in `readelf -d /bin/ls | grep NEEDED`).
 * **Why did `libpcre2-8.so.0` and `libgcc_s.so.1` appear?** `/bin/ls` doesn't call them directly—`libselinux.so.1` pulls them in (`PCRE2` handles SELinux path regexes).
@@ -194,13 +195,15 @@ ldd -v /bin/ls | grep -oE 'GLIBC_[0-9.]+' | sort -Vu | tail -n 1
   * **`GLIBC_ABI_DT_RELR`** — Binary uses compressed relocation tables (`DT_RELR`); prevents older loaders from crashing unpredictably.
   * **`GLIBC_ABI_GNU2_TLS`** — Requires a loader supporting newer thread-local storage.
   * **`GLIBC_PRIVATE`** — Internal symbols strictly between `libc.so.6` and `ld-linux-x86-64.so.2` so both always match the exact same glibc build.
-* **Do programmers specify versions manually?** **No.** You write normal code (`printf(...)`). At compile/link time, the linker automatically picks the `@@` default version and stamps it into the ELF binary. At runtime, the dynamic loader reads those stamps automatically. *(Rare manual overrides exist: `__asm__(".symver ...")` at compile time and `dlvsym()` at runtime.)*
+* **Do programmers specify versions manually?** **No.**
+  * You write normal code (`printf(...)`). At build time, the linker stamps the `@@` default version into the ELF binary; at runtime, the dynamic loader reads those stamps automatically.
+  * *(Rare manual overrides: `__asm__(".symver ...")` at compile time, `dlvsym()` at runtime.)*
 * **Why track per-function tags instead of linking to "latest glibc"?**
   1. **Protects today's binary from future changes:** Stamping `stat@GLIBC_2.33` freezes that exact implementation so a future `stat@@GLIBC_2.46` won't break your existing binary.
   2. **Exact string matching, not math:** The dynamic loader has no concept of `>=`; it checks that every required tag string exists in the `.so` file and matches `(function, tag)` pairs directly.
   3. **Avoids artificially locking out older systems:** Each tag represents a function's last-changed version. If a program only uses basic functions unchanged since `2002` (`GLIBC_2.2.5`), it doesn't unnecessarily demand `GLIBC_2.40` and can run on older servers.
 
-## 🎯 Active Recall Drills (Test Yourself Before Checking Answers)
+## Recall Drills
 
 | # | Drill Prompt | Exact Answer / Command |
 | :-: | :--- | :--- |

@@ -1,9 +1,11 @@
-# 12. `pgrep` & `pkill` (Process Lookup & Signaling) — Quick Revision Cheat Sheet
+# 12. `pgrep` & `pkill`
 
 > **Series:** Linux Shell & Process Control · **Pages:** 2 (Front: Quick Reference, Matching Rules & Gotchas / Back: Workflows, Q&A & Drills)
 > **Scope:** Finding PIDs by pattern or process attributes (`pgrep`), signaling processes safely (`pkill`), ERE matching rules, 15-char `comm` limit, exit codes, and strict-mode safety.
 
-## ⚡ Quick Reference Card (`pgrep` & `pkill` Share the Exact Same Filter Flags)
+## Quick Reference
+
+*Both `pgrep` and `pkill` share the exact same filter flags.*
 
 | Command / Flag | Purpose | Example / Key Detail |
 | :--- | :--- | :--- |
@@ -22,26 +24,26 @@
 | `pkill -<SIG>` / `--signal` | Send custom signal (name or number) | `pkill -HUP nginx` · `pkill -9 <pat>` · `pkill --signal USR1 <pat>` |
 | `pkill -e` (`--echo`) | Print PID & name of signaled procs | `pkill -ef 'worker\.py'` |
 
-## 🧠 Core Concepts & Matching Rules
+## Core Concepts
 
-* **How Matching Works (ERE + 15-Char `comm` Default):** Both `pgrep` and `pkill` use **Extended Regular Expressions (ERE)** (`^`, `$`, `|`, `+`, `( )`). Without `-f`, they search only the kernel's short process name (`/proc/<PID>/comm`), strictly capped at **15 characters**.
-* **Golden Dry-Run Rule:** Because `pkill` accepts the exact same matching flags as `pgrep`, **always preview targets with `pgrep -af` (or `pgrep -a`) before running `pkill`**.
-* **Common Signals:** `SIGTERM` (`15`, default—graceful shutdown & cleanup) · `SIGHUP` (`1`, reload config) · `SIGINT` (`2`, `Ctrl+C`) · `SIGKILL` (`9`, immediate forced kill—uncatchable, last resort).
-* **Exit Codes (`procps-ng`):** **`0`** = 1+ processes matched (and signaled) · **`1`** = no match (or none signaled) · **`2`** = syntax / invalid regex error · **`3`** = fatal error (e.g. out of memory).
+* **How Matching Works:** Both use **ERE** regex (`^`, `$`, `|`, `+`, `( )`). Without `-f`, they search only `/proc/<PID>/comm` (capped at **15 chars**).
+* **Golden Dry-Run Rule:** `pkill` shares the exact same matching flags as `pgrep`—**always preview with `pgrep -af` (or `pgrep -a`) first**.
+* **Common Signals:** `SIGTERM` (`15`, default—graceful stop & cleanup) · `SIGHUP` (`1`, reload) · `SIGINT` (`2`, `Ctrl+C`) · `SIGKILL` (`9`, uncatchable forced kill, last resort).
+* **Exit Codes (`procps-ng`):** **`0`** = 1+ matched/signaled · **`1`** = no match · **`2`** = syntax/regex error · **`3`** = fatal error (e.g. out of memory).
 
-## ⚠️ Gotchas, Traps & Common Mistakes
+## ⚠️ Common Mistakes
 
-* **15-character process name truncation:** `pgrep my_very_long_daemon` returns **zero matches** (and warns on `stderr`) because the kernel truncates `comm` to 15 chars (`my_very_long_da`). Fix: add **`-f`** (`pgrep -f my_very_long_daemon`).
-* **Accidental substring kills:** `pkill py` kills `python`, `pypy`, and `my_copy_tool`! Always pair with **`-x`** (`pkill -x python3`) or regex anchors (`^python3$`).
-* **`pgrep -f` outer-shell self-match trap:** `pgrep` skips its own PID, *but* inside `bash -c 'pgrep -f worker'` or `ssh host 'pgrep -f worker'`, the parent command line contains `worker`, so `-f` matches the wrapper shell! Fix: **`[w]orker`** regex trick (`pgrep -f '[w]orker'`) or **`-A`** (`--ignore-ancestors`).
-* **`set -e` crash on no match:** `pgrep` exits **`1`** when nothing matches, aborting a `set -euo pipefail` script! Always guard with `if pgrep ... >/dev/null; then` or `|| true`.
-* **`kill` vs. `pkill` vs. `killall`:** `kill <PID>` takes numeric PIDs (or `%n` job IDs); `pkill <regex>` takes ERE patterns + attribute filters; `killall <name>` matches exact command names by default on Linux (avoid on non-Linux Unix like Solaris where `killall` kills *all* processes!).
+* **15-char truncation:** `pgrep my_very_long_daemon` finds **0 matches** (`comm` cuts to `my_very_long_da`, warns on `stderr`) → add **`-f`**.
+* **Substring kills:** `pkill py` hits `python`, `pypy`, `my_copy_tool` → add **`-x`** (`pkill -x python3`) or `^python3$`.
+* **`pgrep -f` outer-shell self-match:** `pgrep` skips its own PID, *but* `bash -c 'pgrep -f worker'` / `ssh host 'pgrep -f worker'` matches the wrapper shell → use **`[w]orker`** or **`-A`** (`--ignore-ancestors`).
+* **`set -e` crash on no match:** Exit code **`1`** aborts `set -euo pipefail` scripts → guard with `if pgrep ... >/dev/null; then` or `|| true`.
+* **`kill` vs. `pkill` vs. `killall`:** `kill <PID>` (or `%n` job ID) · `pkill <regex>` (ERE + filters) · `killall <name>` (exact name on Linux; **avoid on Solaris/other Unix**, where it kills *all* processes!).
 
 <div class="page-break" style="page-break-before: always; break-before: page;"></div>
 
-> **12. `pgrep` & `pkill` (Process Lookup & Signaling) — Page 2 (Back)** · *Practical Workflows, Q&A & Recall Drills*
+> **12. `pgrep` & `pkill` — Page 2 (Back)** · *Workflows, Q&A & Drills*
 
-## 🛠️ Practical Workflows
+## Workflows
 
 ### 1. Safe Two-Step Lookup & Kill (Preview First!)
 ```bash
@@ -73,14 +75,22 @@ else
 fi
 ```
 
-## 💡 Deep-Dive Q&A
+## Q&A
 
-* **Why does `pgrep my_long_script_name` fail even when the script is running?** Without `-f`, `pgrep` searches only the kernel's 15-character `comm` name (e.g. `bash` for `./script.sh`, or the first 15 chars of an executable). `-f` (`--full`) searches the complete `/proc/<PID>/cmdline` string instead.
-* **How does the `[w]orker` regex trick prevent matching wrapper commands?** `[w]orker` is a character class matching literal `worker`. A running worker's cmdline has `worker` (matches!), while `bash -c 'pgrep -f [w]orker'` contains literal `[w]orker` (does **not** match `[w]orker`). On `procps-ng`, `-A` (`--ignore-ancestors`) also excludes ancestor shells/wrappers.
-* **What is the difference between `-u` (`--euid`) and `-U` (`--uid`)?** `-u` matches the **effective** user ID (who the process currently runs with—e.g. `root` for `sudo` or `setuid` binaries), whereas `-U` matches the **real** user ID (who originally launched it).
-* **When should I use default `SIGTERM` vs. `-9` (`SIGKILL`)?** Always start with default `SIGTERM` (or `-TERM`) so the process can flush buffers, close files/sockets, and clean up locks. Use `-9` (`SIGKILL`) only if the process hangs and ignores `SIGTERM`.
+* **Why does `pgrep my_long_script_name` fail even when running?**
+  * Without `-f`, `pgrep` searches only the 15-char `comm` name (e.g. `bash` for `./script.sh`, or the first 15 chars of a binary).
+  * `-f` (`--full`) searches the full `/proc/<PID>/cmdline` string instead.
+* **How does `[w]orker` prevent matching wrapper commands?**
+  * `[w]orker` matches literal `worker` (hits the real process), while `bash -c 'pgrep -f [w]orker'` contains literal `[w]orker` (does **not** match).
+  * On `procps-ng`, `-A` (`--ignore-ancestors`) also excludes ancestor shells/wrappers.
+* **What is the difference between `-u` (`--euid`) and `-U` (`--uid`)?**
+  * `-u` = **effective** UID (who it runs as now, e.g. `root` for `sudo`/`setuid`).
+  * `-U` = **real** UID (who originally launched it).
+* **When should I use `SIGTERM` vs. `-9` (`SIGKILL`)?**
+  * Always try default `SIGTERM` (`-TERM`) first so the process flushes buffers, closes files/sockets, and removes locks.
+  * Use `-9` (`SIGKILL`) only if it hangs and ignores `SIGTERM`.
 
-## 🎯 Active Recall Drills (Test Yourself Before Checking Answers)
+## Recall Drills
 
 | # | Drill Prompt | Exact Solution |
 | :-: | :--- | :--- |
