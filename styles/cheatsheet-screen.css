@@ -74,25 +74,54 @@
     background: var(--md-default-bg-color);
   }
 
-  /* Desktop "Hide menu" toggle button (hidden on mobile where drawer exists) */
-  .sidebar-toggle-btn {
+  /* Hide desktop toggle on mobile (higher specificity than Material's .md-header__button:not([hidden])) */
+  .md-header__button.sidebar-toggle-btn:not([hidden]) {
     display: none;
   }
 }
 
 @media screen and (min-width: 76.25em) {
-  .sidebar-toggle-btn {
+  .md-header__button.sidebar-toggle-btn:not([hidden]) {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.28rem 0.55rem;
+    margin: 0 0.5rem 0 0.2rem;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    border-radius: 0.25rem;
+    font-size: 0.68rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
+  .md-header__button.sidebar-toggle-btn:not([hidden]):hover {
+    background-color: rgba(255, 255, 255, 0.14);
+    opacity: 1;
+  }
+
+  .md-header__button.sidebar-toggle-btn svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* Hide left nav reliably on desktop */
   html.sidebar-hidden .md-sidebar--primary {
-    display: none;
+    display: none !important;
   }
 
-  .sidebar-toggle-btn[aria-pressed="true"] {
-    opacity: 0.65;
+  /* Override Material's 0,4,0 sidebar margins so content truly centers */
+  [dir="ltr"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner,
+  [dir="ltr"] .md-sidebar--secondary:not([hidden]) ~ .md-content > .md-content__inner,
+  html.sidebar-hidden .md-content__inner {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .md-header__button.sidebar-toggle-btn[aria-pressed="true"] {
+    background-color: rgba(255, 255, 255, 0.2);
   }
 }
 
@@ -102,7 +131,7 @@
     content: none !important;
   }
 
-  .sidebar-toggle-btn {
+  .md-header__button.sidebar-toggle-btn {
     display: none !important;
   }
 }
