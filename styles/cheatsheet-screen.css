@@ -147,6 +147,50 @@
   }
 }
 
+@media screen and (min-width: 45em) {
+  /* Show both site heading and current page heading in the top bar (no scroll swap) */
+  .md-header__title > .md-header__ellipsis {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow: hidden;
+  }
+
+  .md-header__title .md-header__topic,
+  .md-header__title--active .md-header__topic,
+  .md-header__title .md-header__topic + .md-header__topic,
+  .md-header__title--active .md-header__topic + .md-header__topic {
+    position: static;
+    display: flex;
+    align-items: center;
+    z-index: auto;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .md-header__title .md-header__topic:first-child,
+  .md-header__title--active .md-header__topic:first-child {
+    opacity: 1;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .md-header__title .md-header__topic + .md-header__topic,
+  .md-header__title--active .md-header__topic + .md-header__topic {
+    opacity: 0.88;
+    font-weight: 400;
+    min-width: 0;
+  }
+
+  .md-header__topic + .md-header__topic::before {
+    content: "/";
+    margin-right: 0.45rem;
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+}
+
 /* Right Table of Contents panel (visible from tablet width upward) */
 @media screen and (min-width: 60em) {
   .md-sidebar--secondary .md-sidebar__scrollwrap {
