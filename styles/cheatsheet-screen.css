@@ -111,12 +111,14 @@
     background: var(--md-default-bg-color);
   }
 
-  /* Subtle side-panel & heading-banner colors for light & dark mode */
+  /* Subtle side-panel, heading-banner & TOC colors for light & dark mode */
   [data-md-color-scheme="default"] {
     --cs-nav-bg: #eef2f6;
     --cs-toc-bg: #f3f6f9;
     --cs-h2-bg: #f1f5f9;
     --cs-panel-border: #dbe2ea;
+    --cs-toc-hover: rgba(15, 23, 42, 0.06);
+    --cs-toc-active-bg: rgba(0, 150, 136, 0.12);
   }
 
   [data-md-color-scheme="slate"] {
@@ -124,6 +126,8 @@
     --cs-toc-bg: #232833;
     --cs-h2-bg: #262b36;
     --cs-panel-border: #343b49;
+    --cs-toc-hover: rgba(255, 255, 255, 0.07);
+    --cs-toc-active-bg: rgba(77, 182, 172, 0.16);
   }
 
   /* Crisper sidebar group titles, TOC heading & active links */
@@ -215,14 +219,119 @@
     --md-default-bg-color: var(--cs-toc-bg);
     background-color: var(--cs-toc-bg);
     border: 1px solid var(--cs-panel-border);
-    border-radius: 0.4rem;
-    padding: 0.45rem 0.25rem;
+    border-radius: 0.45rem;
+    padding: 0.55rem 0.4rem 0.45rem;
   }
 
   .md-sidebar--secondary .md-nav__title,
   .md-sidebar--secondary .md-nav__list {
     background: var(--cs-toc-bg);
     box-shadow: none;
+  }
+
+  /* Header divider under "TABLE OF CONTENTS" */
+  .md-sidebar--secondary .md-nav__title[for="__toc"] {
+    padding: 0.1rem 0.5rem 0.45rem;
+    margin-bottom: 0.35rem;
+    border-bottom: 1px solid var(--cs-panel-border);
+  }
+
+  /* Base TOC link styling & hover pill */
+  .md-sidebar--secondary .md-nav__list {
+    padding-left: 0;
+  }
+
+  .md-sidebar--secondary .md-nav__link {
+    margin-top: 0.08rem;
+    padding: 0.26rem 0.45rem;
+    border-left: 2.5px solid transparent;
+    border-radius: 0 0.25rem 0.25rem 0;
+    line-height: 1.32;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .md-sidebar--secondary .md-nav__link:hover {
+    background-color: var(--cs-toc-hover);
+    color: var(--md-default-fg-color);
+  }
+
+  /* Top-level H2 sections: bold, darker, extra space above each group */
+  .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item {
+    margin-top: 0.3rem;
+  }
+
+  .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item:first-child {
+    margin-top: 0;
+  }
+
+  .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item > .md-nav__link {
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--md-default-fg-color);
+  }
+
+  /* Nested H3 subsections: smaller, lighter, vertical tree guide line */
+  .md-sidebar--secondary [data-md-component="toc"] .md-nav .md-nav__list {
+    margin: 0.15rem 0 0.2rem 0.5rem;
+    padding-left: 0.45rem;
+    border-left: 1.5px solid var(--cs-panel-border);
+  }
+
+  .md-sidebar--secondary [data-md-component="toc"] .md-nav .md-nav__link {
+    font-size: 0.63rem;
+    font-weight: 400;
+    color: var(--md-default-fg-color--light);
+    margin-left: calc(-0.45rem - 1.5px);
+    padding: 0.2rem 0.4rem 0.2rem 0.5rem;
+  }
+
+  /* Strong active section marker: teal left bar + soft pill background */
+  .md-sidebar--secondary .md-nav__item .md-nav__link--active,
+  .md-sidebar--secondary [data-md-component="toc"] > .md-nav__item > .md-nav__link--active,
+  .md-sidebar--secondary [data-md-component="toc"] .md-nav .md-nav__link--active {
+    color: var(--md-accent-fg-color);
+    font-weight: 700;
+    background-color: var(--cs-toc-active-bg);
+    border-left-color: var(--md-accent-fg-color);
+  }
+
+  /* Bottom quick-action buttons: ↑ Top and Print */
+  .toc-actions {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.2rem 0.05rem;
+    border-top: 1px solid var(--cs-panel-border);
+  }
+
+  .toc-action-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.63rem;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--md-default-fg-color);
+    background-color: var(--md-default-bg-color);
+    border: 1px solid var(--cs-panel-border);
+    border-radius: 0.28rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .toc-action-btn:hover {
+    border-color: var(--md-accent-fg-color);
+    color: var(--md-accent-fg-color);
+    background-color: var(--cs-toc-active-bg);
+  }
+
+  .toc-action-btn svg {
+    width: 0.8rem;
+    height: 0.8rem;
+    flex-shrink: 0;
   }
 }
 
@@ -292,7 +401,8 @@
     content: none !important;
   }
 
-  .md-header__button.sidebar-toggle-btn {
+  .md-header__button.sidebar-toggle-btn,
+  .toc-actions {
     display: none !important;
   }
 }

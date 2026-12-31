@@ -3,6 +3,7 @@
   var CLASS_NAME = "sidebar-hidden";
   var BTN_ID = "sidebar-toggle-btn";
   var SECTION_ID = "header-section-topic";
+  var TOC_ACTIONS_ID = "toc-actions-bar";
   var DESKTOP_MQL = window.matchMedia
     ? window.matchMedia("(min-width: 76.25em)")
     : null;
@@ -14,6 +15,12 @@
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
     '<rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>' +
     '<line x1="9" y1="4" x2="9" y2="20" stroke="currentColor" stroke-width="2"/>' +
+    "</svg>";
+
+  var PRINT_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+    '<rect x="6" y="14" width="12" height="7" fill="none" stroke="currentColor" stroke-width="2"/>' +
     "</svg>";
 
   function isHidden() {
@@ -129,6 +136,39 @@
     }
   }
 
+  function mountTocActions() {
+    var inner = document.querySelector(".md-sidebar--secondary .md-sidebar__inner");
+    var tocList = document.querySelector(".md-sidebar--secondary [data-md-component=\"toc\"]");
+    if (!inner || !tocList || !tocList.children.length) return;
+    if (document.getElementById(TOC_ACTIONS_ID)) return;
+
+    var bar = document.createElement("div");
+    bar.id = TOC_ACTIONS_ID;
+    bar.className = "toc-actions";
+
+    var topBtn = document.createElement("button");
+    topBtn.type = "button";
+    topBtn.className = "toc-action-btn";
+    topBtn.textContent = "↑ Top";
+    topBtn.title = "Scroll to top";
+    topBtn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    var printBtn = document.createElement("button");
+    printBtn.type = "button";
+    printBtn.className = "toc-action-btn";
+    printBtn.innerHTML = PRINT_SVG + "<span>Print</span>";
+    printBtn.title = "Print this cheat sheet (A4 / Legal)";
+    printBtn.addEventListener("click", function () {
+      window.print();
+    });
+
+    bar.appendChild(topBtn);
+    bar.appendChild(printBtn);
+    inner.appendChild(bar);
+  }
+
   function mountUI() {
     var header = document.querySelector(".md-header__inner");
     var title = document.querySelector(".md-header__title");
@@ -153,6 +193,7 @@
 
     syncSidebar();
     refreshHeadings();
+    mountTocActions();
   }
 
   restoreState();
