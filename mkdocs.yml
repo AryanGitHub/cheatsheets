@@ -3,9 +3,29 @@ docs_dir: docs
 site_dir: site
 theme:
   name: material
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      accent: teal
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
   features:
     - content.code.copy
     - search.suggest
+    - search.highlight
     - navigation.instant
+    - navigation.top
 extra_css:
   - styles/cheatsheet-a4.css   # Swap to cheatsheet-legal.css for Legal print
