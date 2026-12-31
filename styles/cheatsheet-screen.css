@@ -74,13 +74,58 @@
     background: var(--md-default-bg-color);
   }
 
+  /* Subtle side-panel colors for light & dark mode */
+  [data-md-color-scheme="default"] {
+    --cs-nav-bg: #eef2f6;
+    --cs-toc-bg: #f3f6f9;
+    --cs-panel-border: #dbe2ea;
+  }
+
+  [data-md-color-scheme="slate"] {
+    --cs-nav-bg: #262b36;
+    --cs-toc-bg: #232833;
+    --cs-panel-border: #343b49;
+  }
+
   /* Hide desktop toggle on mobile (higher specificity than Material's .md-header__button:not([hidden])) */
   .md-header__button.sidebar-toggle-btn:not([hidden]) {
     display: none;
   }
 }
 
+/* Right Table of Contents panel (visible from tablet width upward) */
+@media screen and (min-width: 60em) {
+  .md-sidebar--secondary .md-sidebar__scrollwrap {
+    --md-default-bg-color: var(--cs-toc-bg);
+    background-color: var(--cs-toc-bg);
+    border: 1px solid var(--cs-panel-border);
+    border-radius: 0.4rem;
+    padding: 0.45rem 0.25rem;
+  }
+
+  .md-sidebar--secondary .md-nav__title,
+  .md-sidebar--secondary .md-nav__list {
+    background: var(--cs-toc-bg);
+    box-shadow: none;
+  }
+}
+
 @media screen and (min-width: 76.25em) {
+  /* Left Navigation panel (desktop only so mobile drawer stays intact) */
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    --md-default-bg-color: var(--cs-nav-bg);
+    background-color: var(--cs-nav-bg);
+    border: 1px solid var(--cs-panel-border);
+    border-radius: 0.4rem;
+    padding: 0.45rem 0.25rem;
+  }
+
+  .md-sidebar--primary .md-nav__title,
+  .md-sidebar--primary .md-nav__list {
+    background: var(--cs-nav-bg);
+    box-shadow: none;
+  }
+
   .md-header__button.sidebar-toggle-btn:not([hidden]) {
     display: inline-flex;
     align-items: center;
