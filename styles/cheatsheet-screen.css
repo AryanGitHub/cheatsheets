@@ -4,6 +4,27 @@
    ========================================================================== */
 
 @media screen {
+  /* Extra scroll offset so TOC/anchor jumps never land tight under sticky header */
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+
+  .md-content .md-typeset {
+    line-height: 1.65;
+  }
+
+  .md-content .md-typeset p {
+    margin-bottom: 0.9em;
+  }
+
+  .md-content .md-typeset li {
+    margin-bottom: 0.35em;
+  }
+
+  .md-content .md-typeset :is(h1, h2, h3, h4) {
+    scroll-margin-top: 4.5rem;
+  }
+
   /* Comfortable centered reading width (even when the left menu is hidden) */
   .md-grid {
     max-width: 78rem;
@@ -81,6 +102,14 @@
 
   .md-typeset table:not([class]) tbody tr:nth-child(even) {
     background-color: color-mix(in srgb, var(--md-default-fg-color--lightest) 45%, transparent);
+  }
+
+  .md-content .md-typeset table:not([class]) tbody tr {
+    transition: background-color 0.12s ease;
+  }
+
+  .md-content .md-typeset table:not([class]) tbody tr:hover {
+    background-color: var(--cs-toc-active-bg);
   }
 
   /* Better breathing room for inline code inside prose & tables */
