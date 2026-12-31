@@ -89,6 +89,61 @@
     border-radius: 0.2rem;
   }
 
+  /* Code-block container & uppercase language header strip */
+  .md-content .md-typeset div[class*="language-"].highlight {
+    position: relative;
+    margin: 0.9rem 0;
+    border: 1px solid var(--cs-panel-border);
+    border-radius: 0.38rem;
+    overflow: hidden;
+  }
+
+  .md-content .md-typeset div[class*="language-"].highlight > pre {
+    margin: 0;
+  }
+
+  .md-content .md-typeset div[class*="language-"].highlight::before {
+    display: block;
+    padding: 0.22rem 0.7rem;
+    font-family: var(--md-code-font-family);
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--md-default-fg-color--light);
+    background-color: var(--cs-h2-bg);
+    border-bottom: 1px solid var(--cs-panel-border);
+  }
+
+  .md-content .md-typeset .language-bash.highlight::before {
+    content: "BASH";
+  }
+
+  .md-content .md-typeset .language-sh.highlight::before {
+    content: "SHELL";
+  }
+
+  .md-content .md-typeset .language-ini.highlight::before {
+    content: "INI / SYSTEMD";
+  }
+
+  .md-content .md-typeset .language-text.highlight::before {
+    content: "OUTPUT / DIAGRAM";
+  }
+
+  .md-content .md-typeset .language-yaml.highlight::before {
+    content: "YAML";
+  }
+
+  .md-content .md-typeset .language-json.highlight::before {
+    content: "JSON";
+  }
+
+  /* Table scroll hint hidden on desktop */
+  .table-scroll-hint {
+    display: none;
+  }
+
   /* Blockquotes & callout cards (screen-only; print CSS stays untouched) */
   [dir="ltr"] .md-content .md-typeset blockquote {
     margin: 0.9rem 0;
@@ -468,6 +523,40 @@
     background-color: var(--cs-toc-hover);
     color: var(--md-default-fg-color);
   }
+
+  /* Mobile horizontal-scroll cue for wide tables */
+  .table-scroll-hint {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0.55rem 0 -0.7rem;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--md-default-fg-color--light);
+    opacity: 0.85;
+  }
+
+  .table-scroll-hint[hidden] {
+    display: none !important;
+  }
+
+  .md-content .md-typeset__scrollwrap {
+    position: relative;
+  }
+
+  .md-content .md-typeset__scrollwrap[data-scroll-right="1"] {
+    box-shadow: inset -14px 0 12px -12px rgba(0, 0, 0, 0.28);
+  }
+
+  .md-content .md-typeset__scrollwrap[data-scroll-left="1"] {
+    box-shadow: inset 14px 0 12px -12px rgba(0, 0, 0, 0.28);
+  }
+
+  .md-content .md-typeset__scrollwrap[data-scroll-left="1"][data-scroll-right="1"] {
+    box-shadow:
+      inset 14px 0 12px -12px rgba(0, 0, 0, 0.28),
+      inset -14px 0 12px -12px rgba(0, 0, 0, 0.28);
+  }
 }
 
 @media screen and (min-width: 45em) {
@@ -618,7 +707,8 @@
   .toc-actions,
   .toc-fab,
   .toc-backdrop,
-  .toc-close-btn {
+  .toc-close-btn,
+  .table-scroll-hint {
     display: none !important;
   }
 }

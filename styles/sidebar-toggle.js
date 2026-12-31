@@ -16,6 +16,7 @@
     : null;
   var scrollBound = false;
   var drawerGlobalBound = false;
+  var tableResizeBound = false;
   var rafPending = false;
   var cachedHeadings = [];
 
@@ -375,6 +376,47 @@
     inner.appendChild(bar);
   }
 
+  function updateTableCue(wrap) {
+    var overflow = wrap.scrollWidth > wrap.clientWidth + 2;
+    var left = overflow && wrap.scrollLeft > 2;
+    var right = overflow && wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 2;
+    wrap.dataset.scrollLeft = left ? "1" : "0";
+    wrap.dataset.scrollRight = right ? "1" : "0";
+
+    var hint = wrap.previousElementSibling;
+    if (!hint || !hint.classList || !hint.classList.contains("table-scroll-hint")) {
+      hint = document.createElement("div");
+      hint.className = "table-scroll-hint";
+      hint.textContent = "Swipe table →";
+      hint.setAttribute("aria-hidden", "true");
+      wrap.parentNode.insertBefore(hint, wrap);
+    }
+    hint.hidden = !overflow;
+  }
+
+  function refreshTableScrollCues() {
+    var wraps = document.querySelectorAll(".md-content .md-typeset__scrollwrap");
+    for (var i = 0; i < wraps.length; i++) {
+      (function (wrap) {
+        if (wrap.dataset.scrollCueBound !== "1") {
+          wrap.dataset.scrollCueBound = "1";
+          wrap.addEventListener(
+            "scroll",
+            function () {
+              updateTableCue(wrap);
+            },
+            { passive: true }
+          );
+        }
+        updateTableCue(wrap);
+      })(wraps[i]);
+    }
+    if (!tableResizeBound) {
+      tableResizeBound = true;
+      window.addEventListener("resize", refreshTableScrollCues, { passive: true });
+    }
+  }
+
   function mountUI() {
     var header = document.querySelector(".md-header__inner");
     var title = document.querySelector(".md-header__title");
@@ -401,6 +443,9 @@
     refreshHeadings();
     mountTocActions();
     mountMobileTocDrawer();
+    refreshTableScrollCues();
+    // Retry shortly in case Material finishes wrapping <table> elements after DOM swap
+    window.setTimeout(refreshTableScrollCues, 120);
   }
 
   restoreState();
