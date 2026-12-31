@@ -1,0 +1,10 @@
+site_name: Linux & Bash Revision Cheat Sheets
+docs_dir: cheat-sheets
+theme:
+  name: material
+  features:
+    - content.code.copy
+    - search.suggest
+    - navigation.instant
+extra_css:
+  - styles/cheatsheet-a4.css   # Swap to cheatsheet-legal.css for Legal print
