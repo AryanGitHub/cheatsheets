@@ -9,7 +9,13 @@
     scroll-padding-top: 4.5rem;
   }
 
+  /* User-adjustable reading font scale (A- / A+) */
+  :root {
+    --cs-font-scale: 1;
+  }
+
   .md-content .md-typeset {
+    font-size: calc(0.8rem * var(--cs-font-scale, 1));
     line-height: 1.65;
   }
 
@@ -103,7 +109,7 @@
 
   /* Slightly larger, easier-to-scan tables with subtle striping */
   .md-typeset table:not([class]) {
-    font-size: 0.76rem;
+    font-size: calc(0.76rem * var(--cs-font-scale, 1));
     line-height: 1.45;
   }
 
@@ -201,7 +207,7 @@
     border: 1px solid var(--cs-callout-border);
     border-left: 4px solid var(--md-accent-fg-color);
     border-radius: 0 0.38rem 0.38rem 0;
-    font-size: 0.78rem;
+    font-size: calc(0.78rem * var(--cs-font-scale, 1));
     line-height: 1.5;
   }
 
@@ -222,7 +228,7 @@
     background-color: var(--cs-meta-bg);
     border-color: var(--cs-panel-border);
     border-left-color: var(--cs-meta-accent);
-    font-size: 0.76rem;
+    font-size: calc(0.76rem * var(--cs-font-scale, 1));
     margin-top: 0.5rem;
     margin-bottom: 1.15rem;
   }
@@ -232,7 +238,7 @@
     background-color: var(--cs-meta-bg);
     border-color: var(--cs-panel-border);
     border-left: 3px solid var(--md-default-fg-color--light);
-    font-size: 0.73rem;
+    font-size: calc(0.73rem * var(--cs-font-scale, 1));
     padding: 0.4rem 0.8rem;
     margin-top: 0;
     margin-bottom: 1rem;
@@ -396,13 +402,52 @@
     color: var(--md-accent-fg-color);
   }
 
-  /* Bottom quick-action buttons: ↑ Top and Print */
+  /* Bottom quick-action buttons: font size (A-/A+), ↑ Top and Print */
+  .toc-font-bar {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.6rem;
+    padding: 0.5rem 0.2rem 0;
+    border-top: 1px solid var(--cs-panel-border);
+  }
+
+  .toc-font-btn {
+    flex: 1 1 0;
+    padding: 0.28rem 0.35rem;
+    font-size: 0.63rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--md-default-fg-color);
+    background-color: var(--md-default-bg-color);
+    border: 1px solid var(--cs-panel-border);
+    border-radius: 0.28rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .toc-font-btn--reset {
+    flex: 1.25 1 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--md-default-fg-color--light);
+  }
+
+  .toc-font-btn:hover:not(:disabled) {
+    border-color: var(--md-accent-fg-color);
+    color: var(--md-accent-fg-color);
+    background-color: var(--cs-toc-active-bg);
+  }
+
+  .toc-font-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
   .toc-actions {
     display: flex;
     gap: 0.35rem;
-    margin-top: 0.6rem;
-    padding: 0.5rem 0.2rem 0.05rem;
-    border-top: 1px solid var(--cs-panel-border);
+    margin-top: 0.35rem;
+    padding: 0 0.2rem 0.05rem;
   }
 
   .toc-action-btn {
@@ -546,7 +591,8 @@
     padding: 0.34rem 0.5rem 0.34rem 0.55rem;
   }
 
-  .toc-action-btn {
+  .toc-action-btn,
+  .toc-font-btn {
     padding: 0.5rem 0.6rem;
     font-size: 0.72rem;
   }
@@ -753,6 +799,7 @@
 
   .md-header__button.sidebar-toggle-btn,
   .toc-actions,
+  .toc-font-bar,
   .toc-fab,
   .toc-backdrop,
   .toc-close-btn,

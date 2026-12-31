@@ -1,9 +1,14 @@
 (function () {
   var STORAGE_KEY = "cheatsheets-hide-nav";
+  var FONT_SCALE_KEY = "cheatsheets-font-scale";
+  var FONT_SCALES = [0.85, 0.92, 1, 1.1, 1.2, 1.3];
+  var DEFAULT_SCALE_IDX = 2;
+  var fontScaleIdx = DEFAULT_SCALE_IDX;
   var CLASS_NAME = "sidebar-hidden";
   var BTN_ID = "sidebar-toggle-btn";
   var SECTION_ID = "header-section-topic";
   var TOC_ACTIONS_ID = "toc-actions-bar";
+  var TOC_FONT_BAR_ID = "toc-font-bar";
   var TOC_DRAWER_CLASS = "toc-drawer-open";
   var TOC_FAB_ID = "toc-fab-btn";
   var TOC_BACKDROP_ID = "toc-backdrop";
@@ -60,12 +65,38 @@
     }
   }
 
+  function applyFontScale(idx, save) {
+    fontScaleIdx = Math.max(0, Math.min(FONT_SCALES.length - 1, idx));
+    var scale = FONT_SCALES[fontScaleIdx];
+    document.documentElement.style.setProperty("--cs-font-scale", String(scale));
+    if (save) {
+      try {
+        localStorage.setItem(FONT_SCALE_KEY, String(scale));
+      } catch (_) {}
+    }
+    var bar = document.getElementById(TOC_FONT_BAR_ID);
+    if (bar) {
+      var dec = bar.querySelector("[data-font-action=\"dec\"]");
+      var reset = bar.querySelector("[data-font-action=\"reset\"]");
+      var inc = bar.querySelector("[data-font-action=\"inc\"]");
+      if (dec) dec.disabled = fontScaleIdx === 0;
+      if (inc) inc.disabled = fontScaleIdx === FONT_SCALES.length - 1;
+      if (reset) reset.textContent = Math.round(scale * 100) + "%";
+    }
+  }
+
   function restoreState() {
     try {
       if (localStorage.getItem(STORAGE_KEY) === "1") {
         document.documentElement.classList.add(CLASS_NAME);
       }
+      var savedScale = parseFloat(localStorage.getItem(FONT_SCALE_KEY));
+      if (!isNaN(savedScale)) {
+        var found = FONT_SCALES.indexOf(savedScale);
+        if (found !== -1) fontScaleIdx = found;
+      }
     } catch (_) {}
+    applyFontScale(fontScaleIdx, false);
     syncSidebar();
   }
 
@@ -387,6 +418,56 @@
     var inner = document.querySelector(".md-sidebar--secondary .md-sidebar__inner");
     var tocList = document.querySelector(".md-sidebar--secondary [data-md-component=\"toc\"]");
     if (!inner || !tocList || !tocList.children.length) return;
+
+    if (!document.getElementById(TOC_FONT_BAR_ID)) {
+      var fontBar = document.createElement("div");
+      fontBar.id = TOC_FONT_BAR_ID;
+      fontBar.className = "toc-font-bar";
+      fontBar.setAttribute("role", "group");
+      fontBar.setAttribute("aria-label", "Reading font size");
+
+      var decBtn = document.createElement("button");
+      decBtn.type = "button";
+      decBtn.className = "toc-font-btn";
+      decBtn.dataset.fontAction = "dec";
+      decBtn.textContent = "A−";
+      decBtn.title = "Decrease font size";
+      decBtn.addEventListener("click", function () {
+        applyFontScale(fontScaleIdx - 1, true);
+        refreshTableScrollCues();
+        updateReadingProgress();
+      });
+
+      var resetBtn = document.createElement("button");
+      resetBtn.type = "button";
+      resetBtn.className = "toc-font-btn toc-font-btn--reset";
+      resetBtn.dataset.fontAction = "reset";
+      resetBtn.title = "Reset font size to 100%";
+      resetBtn.addEventListener("click", function () {
+        applyFontScale(DEFAULT_SCALE_IDX, true);
+        refreshTableScrollCues();
+        updateReadingProgress();
+      });
+
+      var incBtn = document.createElement("button");
+      incBtn.type = "button";
+      incBtn.className = "toc-font-btn";
+      incBtn.dataset.fontAction = "inc";
+      incBtn.textContent = "A+";
+      incBtn.title = "Increase font size";
+      incBtn.addEventListener("click", function () {
+        applyFontScale(fontScaleIdx + 1, true);
+        refreshTableScrollCues();
+        updateReadingProgress();
+      });
+
+      fontBar.appendChild(decBtn);
+      fontBar.appendChild(resetBtn);
+      fontBar.appendChild(incBtn);
+      inner.appendChild(fontBar);
+      applyFontScale(fontScaleIdx, false);
+    }
+
     if (document.getElementById(TOC_ACTIONS_ID)) return;
 
     var bar = document.createElement("div");
